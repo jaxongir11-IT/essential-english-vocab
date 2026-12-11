@@ -48,16 +48,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.9
-          name: "Essential English Vocab Pro v1.0.9 (Avtomatik OTA Yangilanish + Akkauntni Doimiy Saqlash)"
+          tag_name: v1.0.10
+          name: "Essential English Vocab Pro v1.0.10 (Header Uniform Padding, Tema Tugmalari Fix & OTA Auto-Update)"
           body: |
-            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.9)
+            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.10)
 
-            - 🔄 **Avtomatik OTA & PWA Yangilanish:** Yangi versiyalar chiqqanda ilovaning o'zi fonda yuklab olib, bir bosishda (yoki keyingi kirishda) avtomatik yangilanadi.
-            - 🔐 **Akkaunt 100% Saqlanib Qoladi:** Yangilanish vaqtida barcha so'zlar, XP, streak, darslar va shaxsiy sessiya o'zgarishsiz saqlanadi.
-            - 📱 **Mobil Navbar & Sozlamalar Modali + 7 Kunlik Auto-Tozalash:** Barcha mobil tuzatishlar va server sinxronizatsiyasi kiritilgan.
+            - 🎨 **Tema Doira Tugmalari & Yuqori Panel:** Desktop va planshetlarda yuqori panel o'ng-chap paddingi tenglashtirildi, tema doira tugmalaridagi qirqilish va ichki kvadrat nuqsoni tuzatildi.
+            - 🔄 **Avtomatik OTA & PWA Yangilanish + Akkaunt Saqlanishi:** Ilova yangilanganda foydalanuvchi hisobi va so'zlar to'liq saqlanadi.
 
-            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.9/EssentialEnglishVocab.apk)
+            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.10/EssentialEnglishVocab.apk)
           draft: false
           prerelease: false
           files: dist-apk/EssentialEnglishVocab.apk
