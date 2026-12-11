@@ -1,9 +1,9 @@
 {
-  "version": "1.0.12",
-  "versionCode": 13,
+  "version": "1.0.13",
+  "versionCode": 14,
   "minNativeVersionCode": 10,
-  "updatedAt": "2026-12-11T14:20:00Z",
+  "updatedAt": "2026-12-11T14:25:00Z",
   "bundleUrl": "https://jaxongir11-it.github.io/essential-english-vocab/index.html",
   "apkUrl": "https://github.com/jaxongir11-IT/essential-english-vocab/releases/latest/download/EssentialEnglishVocab.apk",
-  "notes": "Mobil ro'yxatdan o'tish va PIN tiklash oynalari tuzatildi"
+  "notes": "Yon menyudagi Rasm Skaner tugmasi bir qatorli ixcham ko'rinishga keltirildi"
 }

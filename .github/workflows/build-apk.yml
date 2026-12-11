@@ -48,15 +48,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.12
-          name: "Essential English Vocab Pro v1.0.12 (Mobil Ro'yxatdan O'tish & PIN Tiklash UI/Xavfsizlik Fix)"
+          tag_name: v1.0.13
+          name: "Essential English Vocab Pro v1.0.13 (Sidebar Rasm Skaner Ixchamlashtirildi)"
           body: |
             ## 📱 Essential English Vocab Mastery — Android APK (v1.0.12)
 
             - 📱 **Mobil Ro'yxatdan O'tish & PIN Tiklash Modali:** Yuqori chetdan qirqilish, 2 ustunli qisilgan inputlar va `×` tugmasi ustiga chiqib qoladigan xatolik matni tuzatildi.
             - 🔒 **PIN Tiklash Himoyasi & Offline Qo'llab-Quvvatlash:** Maxfiy admin ma'lumoti yashirildi va serverga ulanib bo'lmaganda xavfsiz mahalliy xabar/tiklash qo'shildi.
 
-            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.12/EssentialEnglishVocab.apk)
+            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.13/EssentialEnglishVocab.apk)
           draft: false
           prerelease: false
           files: dist-apk/EssentialEnglishVocab.apk
