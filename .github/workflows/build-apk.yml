@@ -48,17 +48,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.8
-          name: "Essential English Vocab Pro v1.0.8 (Mobil Navbar & Sozlamalar Fix, Majburiy Ro'yxatdan O'tish, 7 Kunlik Auto-Tozalash)"
+          tag_name: v1.0.9
+          name: "Essential English Vocab Pro v1.0.9 (Avtomatik OTA Yangilanish + Akkauntni Doimiy Saqlash)"
           body: |
-            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.8)
+            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.9)
 
-            - 📱 **Mobil Navbar & Sozlamalar Modali Tuzatildi:** 360px–430px ekranlarda yuqori panel (profil pill, theme SVG ikonkasi) va Sozlamalar modali to'liq moslashtirildi.
-            - 🔐 **Shaxsiy Ro'yxatdan O'tish & Avto-Kirish:** Ilovani birinchi marta o'rnatganda Ro'yxatdan o'tish sahifasi chiqadi, keyingi kirishlarda esa faqat o'z hisobingiz ochiladi.
-            - ⏳ **7 Kunlik Nofaollik Himoyasi & Cloud Backend:** 7 kun kirmagan akkauntlar serverdan avtomatik o'chiriladi.
-            - 🚀 **Full Backend Sinxronizatsiya:** Barcha akkauntlar va o'quv jarayoni server bilan bog'langan.
+            - 🔄 **Avtomatik OTA & PWA Yangilanish:** Yangi versiyalar chiqqanda ilovaning o'zi fonda yuklab olib, bir bosishda (yoki keyingi kirishda) avtomatik yangilanadi.
+            - 🔐 **Akkaunt 100% Saqlanib Qoladi:** Yangilanish vaqtida barcha so'zlar, XP, streak, darslar va shaxsiy sessiya o'zgarishsiz saqlanadi.
+            - 📱 **Mobil Navbar & Sozlamalar Modali + 7 Kunlik Auto-Tozalash:** Barcha mobil tuzatishlar va server sinxronizatsiyasi kiritilgan.
 
-            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.8/EssentialEnglishVocab.apk)
+            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.9/EssentialEnglishVocab.apk)
           draft: false
           prerelease: false
           files: dist-apk/EssentialEnglishVocab.apk

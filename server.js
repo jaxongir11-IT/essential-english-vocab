@@ -846,10 +846,11 @@ const server = http.createServer(async (req, res) => {
     if (ext === '.mp3') {
       streamFileWithRange(req, res, filePath);
     } else {
+      const noCacheStatic = ext === '.html' || filePath.endsWith('sw.js') || filePath.endsWith('version.json');
       res.writeHead(200, {
         'Content-Type': mime,
         'Content-Length': stats.size,
-        'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600'
+        'Cache-Control': noCacheStatic ? 'no-store, no-cache, must-revalidate' : 'public, max-age=3600'
       });
       fs.createReadStream(filePath).pipe(res);
     }
