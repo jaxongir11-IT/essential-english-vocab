@@ -5126,39 +5126,144 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      padding: 10px 14px;
-      margin-bottom: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       transition: border-color 0.2s;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     .ocr-word-review-card:hover {
       border-color: var(--border-strong);
     }
+    .ocr-row-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .ocr-word-term-input,
+    .ocr-word-uz-input,
+    .ocr-cell-input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color: var(--text-main);
+    }
     .ocr-word-term-input {
       font-weight: 800;
-      font-size: 14px;
-      color: var(--text-main);
-      background: transparent;
-      border: none;
-      border-bottom: 1px dashed var(--border-strong);
-      padding: 2px 4px;
-      width: 140px;
     }
     .ocr-word-uz-input {
       font-weight: 600;
-      font-size: 13px;
       color: var(--accent);
-      background: transparent;
-      border: none;
-      border-bottom: 1px dashed var(--border-strong);
-      padding: 2px 4px;
-      flex: 1;
     }
-    .ocr-word-term-input:focus, .ocr-word-uz-input:focus {
+    .ocr-word-term-input:focus, .ocr-word-uz-input:focus, .ocr-cell-input:focus {
       outline: none;
-      border-bottom-color: var(--primary);
+      border-color: var(--primary);
+    }
+    .ocr-row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .ocr-mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+    .ocr-mini-icon-btn:hover {
+      border-color: var(--primary);
+      background: rgba(99,102,241,0.14);
+    }
+    .ocr-mini-icon-btn.danger {
+      color: #EF4444;
+      border-color: rgba(239,68,68,0.28);
+      background: rgba(239,68,68,0.08);
+    }
+    .ocr-lang-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .ocr-lang-select {
+      width: 100%;
+      min-width: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .ocr-inline-add-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 10px;
+      background: rgba(99,102,241,0.08);
+      border: 1.5px dashed rgba(99,102,241,0.4);
+      border-radius: var(--radius-md);
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    @media (max-width: 520px) {
+      .ocr-row-inputs {
+        grid-template-columns: 1fr 1.15fr;
+        gap: 6px;
+      }
+      .ocr-word-review-card {
+        align-items: center;
+        padding: 7px 8px;
+        gap: 5px;
+      }
+      .ocr-word-term-input,
+      .ocr-word-uz-input,
+      .ocr-cell-input {
+        padding: 6px 7px;
+        font-size: 12.5px;
+      }
+      .ocr-mini-icon-btn {
+        width: 26px;
+        height: 26px;
+        min-width: 26px;
+      }
+      .ocr-inline-add-bar {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .ocr-lang-bar {
+        grid-template-columns: 1fr auto 1fr;
+        gap: 6px;
+        padding: 8px 10px;
+      }
     }
 
     .mobile-tab-btn.ocr-tab-highlight .tab-icon {
@@ -6196,6 +6301,13 @@
 
         <li class="nav-label">Lug'at & Import</li>
         <li>
+          <button class="nav-btn" onclick="openPhotoOcrModal()">
+            <span class="nav-icon">📸</span>
+            <span>Rasmdan So'zlar Olish</span>
+            <span class="nav-pill accent">AI</span>
+          </button>
+        </li>
+        <li>
           <button class="nav-btn" data-view="wordbank" onclick="switchView('wordbank')">
             <span class="nav-icon">🔤</span>
             <span>Word Bank</span>
@@ -6355,12 +6467,13 @@
               </div>
               <div>
                 <div class="ocr-badge">AI RASM VA LUG'AT DAFTAR SKANERI</div>
-                <h3 class="ocr-title">Lug'at daftar yoki kitobingizni rasmga oling</h3>
-                <p class="ocr-desc">Kameradan suratga oling yoki rasmni yuklang — AI so'zlarni avtomatik o'qib, tarjimalari va transkripsiyasi bilan yangi Unit va Flashcardlarga aylantirib beradi!</p>
+                <h3 class="ocr-title">Rasmdan So'zlar Olish & Avto-Tarjima</h3>
+                <p class="ocr-desc">Kitob yoki lug'at daftaringizni rasmga oling — AI chet tilidagi so'zlarni (Inglizcha, Nemischa, Ruscha...) avtomatik o'qib, O'zbekcha tarjimalari bilan shaxsiy mavzuga aylantiradi!</p>
               </div>
             </div>
             <button class="ocr-hero-cta-btn" onclick="event.stopPropagation(); openPhotoOcrModal()">
-              <span>⚡ Rasmga Olish</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              <span>Rasmdan Olish</span>
               <span>→</span>
             </button>
           </div>
@@ -7772,140 +7885,191 @@
     </div>
   </div>
 
-  <!-- AI Photo & Notebook Vocabulary Scanner Modal -->
+  <!-- AI Photo & Notebook Vocabulary Scanner & Topic Editor Modal -->
   <div class="modal-overlay" id="photoOcrModal" onclick="closePhotoOcrModal(event)">
-    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:740px;width:95%;max-height:92vh;display:flex;flex-direction:column">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:740px;width:95%;max-height:92vh;display:flex;flex-direction:column;position:relative;overflow:hidden">
       <button class="modal-close-x" onclick="closePhotoOcrModal()" title="Yopish (Esc)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
 
       <!-- Modal Header -->
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border-subtle)">
-        <div style="width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#6366F1,#EC4899);display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;box-shadow:0 8px 20px rgba(99,102,241,0.35);flex-shrink:0">
-          📸
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;padding-right:42px;border-bottom:1px solid var(--border-subtle);flex-shrink:0">
+        <div style="width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#6366F1,#EC4899);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 20px rgba(99,102,241,0.35);flex-shrink:0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
         </div>
-        <div>
-          <h2 style="font-size:20px;font-weight:900;margin:0 0 4px;color:var(--text-main)">AI Rasm & Lug'at Daftari Skaneri</h2>
-          <p style="font-size:12px;color:var(--text-muted);margin:0;line-height:1.4">Telefon kamerasida lug'at daftaringiz yoki kitob sahifasini suratga oling — so'zlar avto aniqlanadi!</p>
+        <div style="min-width:0;flex:1">
+          <h2 id="ocrModalTitle" style="font-size:18px;font-weight:900;margin:0 0 2px;color:var(--text-main);line-height:1.25">Rasmdan So'zlar Olish</h2>
+          <p id="ocrModalSubtitle" style="font-size:11.5px;color:var(--text-muted);margin:0;line-height:1.35">Kitob yoki daftarni rasmga oling — so'zlar o'qilib, avtomatik tarjima qilinadi!</p>
         </div>
       </div>
 
+      <!-- Persistent Topic Name & Language Pair Bar (always accessible before, during & after scan) -->
+      <div style="flex-shrink:0;margin-bottom:10px">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+          <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);white-space:nowrap">Mavzu nomi:</span>
+          <input type="text" id="ocrTargetUnitName" class="form-input" style="padding:7px 12px;font-size:13.5px;font-weight:800;flex:1;min-width:0" placeholder="Masalan: 21-mavzu yoki Darslik 1-bob" value="Yangi Mavzu (Skaner)">
+        </div>
+
+        <div class="ocr-lang-bar">
+          <div style="min-width:0">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px">Rasmdagi til</div>
+            <select id="ocrSourceLang" class="ocr-lang-select" onchange="onOcrLangChanged()">
+              <option value="en" selected>Inglizcha (English)</option>
+              <option value="de">Nemischa (Deutsch)</option>
+              <option value="ru">Ruscha (Русский)</option>
+              <option value="tr">Turkcha (Türkçe)</option>
+              <option value="fr">Fransuzcha (Français)</option>
+              <option value="es">Ispancha (Español)</option>
+              <option value="it">Italiyancha (Italiano)</option>
+              <option value="ko">Koreyscha (한국어)</option>
+              <option value="ar">Arabcha (العربية)</option>
+              <option value="auto">Avto aniqlash (Auto)</option>
+            </select>
+          </div>
+          <div class="ocr-lang-arrow" style="color:var(--primary);font-weight:900;font-size:16px;padding-top:14px">→</div>
+          <div style="min-width:0">
+            <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px">Tarjima tili</div>
+            <select id="ocrTargetLang" class="ocr-lang-select" onchange="onOcrLangChanged()">
+              <option value="uz" selected>O'zbekcha</option>
+              <option value="en">Inglizcha</option>
+              <option value="ru">Ruscha</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text-main);cursor:pointer;user-select:none">
+          <input type="checkbox" id="ocrAutoTranslateChk" checked style="width:16px;height:16px;accent-color:var(--primary);cursor:pointer">
+          <span>Tarjimasi yo'q so'zlarni avtomatik tarjima qilish (AI Auto-Translate)</span>
+        </label>
+      </div>
+
       <!-- STEP 1: CAPTURE & UPLOAD SCREEN -->
-      <div id="ocrStepCapture" style="overflow-y:auto;padding-right:2px">
+      <div id="ocrStepCapture" style="overflow-y:auto;flex:1;padding-right:2px">
         <div class="ocr-action-grid">
           <!-- Camera Action Card -->
-          <div class="ocr-choice-card" onclick="document.getElementById('ocrCameraInput').click()">
-            <div style="font-size:42px;margin-bottom:10px">📸</div>
-            <div style="font-size:16px;font-weight:800;color:var(--text-main);margin-bottom:6px">Kamerada Rasmga Olish</div>
-            <div style="font-size:12px;color:var(--text-muted);line-height:1.4">Telefon kamerasini yoqadi. Lug'at daftari yoki kitob sahifasini to'g'irlab bosing.</div>
-            <div style="margin-top:14px;display:inline-block;padding:6px 14px;background:linear-gradient(135deg,#6366F1,#EC4899);color:#fff;border-radius:var(--radius-full);font-size:12px;font-weight:800">Suratga Olish →</div>
+          <div class="ocr-choice-card primary" onclick="triggerOcrCameraCapture()">
+            <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,#6366F1,#EC4899);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(99,102,241,0.35)">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            </div>
+            <div style="font-size:15px;font-weight:800;color:var(--text-main);margin-bottom:4px">Kamerada Rasmga Olish</div>
+            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4">Kitob yoki lug'at daftaringizni kamerada suratga oling</div>
+            <div style="margin-top:12px;display:inline-block;padding:6px 14px;background:linear-gradient(135deg,#6366F1,#EC4899);color:#fff;border-radius:var(--radius-full);font-size:12px;font-weight:800">Suratga Olish →</div>
             <input type="file" id="ocrCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleOcrFileInput(this)">
           </div>
 
           <!-- Gallery Action Card -->
-          <div class="ocr-choice-card" onclick="document.getElementById('ocrGalleryInput').click()">
-            <div style="font-size:42px;margin-bottom:10px">🖼️</div>
-            <div style="font-size:16px;font-weight:800;color:var(--text-main);margin-bottom:6px">Galereyadan Yuklash</div>
-            <div style="font-size:12px;color:var(--text-muted);line-height:1.4">Telefoningiz galereyasi yoki fayllardan mavjud fotosuratni tanlang.</div>
-            <div style="margin-top:14px;display:inline-block;padding:6px 14px;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--text-main);border-radius:var(--radius-full);font-size:12px;font-weight:700">Fayl Tanlash →</div>
+          <div class="ocr-choice-card" onclick="triggerOcrGalleryUpload()">
+            <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:16px;background:var(--bg-surface);border:1px solid var(--border-strong);color:var(--primary);display:flex;align-items:center;justify-content:center">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+            </div>
+            <div style="font-size:15px;font-weight:800;color:var(--text-main);margin-bottom:4px">Galereyadan Yuklash</div>
+            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.4">Telefondagi mavjud rasm yoki skrinshotni tanlang</div>
+            <div style="margin-top:12px;display:inline-block;padding:6px 14px;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--text-main);border-radius:var(--radius-full);font-size:12px;font-weight:700">Rasm Tanlash →</div>
             <input type="file" id="ocrGalleryInput" accept="image/*" style="display:none" onchange="handleOcrFileInput(this)">
           </div>
         </div>
 
-        <!-- Manual Quick Text Option -->
-        <div style="margin-top:16px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:14px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <span style="font-size:13px;font-weight:800;color:var(--text-main)">📝 Yoki lug'at matnini to'g'ridan-to'g'ri tashlang:</span>
-            <span style="font-size:11px;color:var(--text-muted)">(word - translation)</span>
+        <!-- Quick Manual / Paste Text Option -->
+        <div style="margin-top:14px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12.5px;font-weight:800;color:var(--text-main)">Yoki so'zlar ro'yxatini matn sifatida tashlang:</span>
+            <button type="button" class="btn-action-sm" onclick="openEmptyOcrEditor()" style="font-size:11px;padding:4px 10px">+ Bo'sh ro'yxat ochish</button>
           </div>
-          <textarea id="ocrQuickTextarea" class="form-input" style="height:70px;resize:vertical;font-size:13px;font-family:var(--font-mono)" placeholder="apple - olma&#10;beautiful - chiroyli&#10;knowledge : bilim"></textarea>
+          <textarea id="ocrQuickTextarea" class="form-input" style="height:68px;resize:vertical;font-size:13px;font-family:var(--font-mono)" placeholder="Gleichzeitig&#10;Führungsposition&#10;Stundenplan - dars jadvali&#10;afraid - qo'rqqan"></textarea>
           <div style="display:flex;justify-content:flex-end;margin-top:8px">
-            <button class="btn-action-sm" onclick="processQuickOcrText()" style="font-size:12px">⚡ Matndan So'zlarni Ajratish</button>
+            <button class="btn-action-sm" onclick="processQuickOcrText()" style="font-size:12px">⚡ Ajratish va Avto-Tarjima</button>
           </div>
         </div>
 
-        <!-- Tips Banner -->
-        <div style="margin-top:14px;background:rgba(99,102,241,0.08);border:1px dashed rgba(99,102,241,0.3);border-radius:var(--radius-lg);padding:14px">
-          <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px">💡 AI Skanerdan Samarali Foydalanish Maslahatlari:</div>
-          <ul style="margin:0;padding-left:18px;font-size:11.5px;color:var(--text-muted);line-height:1.6">
-            <li><strong>Lug'at daftari:</strong> Agar yozuvlar <code>apple - olma</code> yoki <code>book : kitob</code> ko'rinishida bo'lsa, AI tarjimalari bilan birga taniydi.</li>
-            <li><strong>Faqat inglizcha matn:</strong> Agar kitob yoki ro'yxatda faqat inglizcha so'zlar bo'lsa ham muammo emas — tizim 4,000+ so'zlik lug'at bazasidan o'zbekcha tarjima, transkripsiya va audiolarni avtomatik biriktiradi!</li>
-            <li><strong>Yorug'lik:</strong> Rasmni tushirayotganda soya tushmasligiga va so'zlar aniq ko'rinishiga e'tibor bering.</li>
-          </ul>
-        </div>
+        <!-- Optional Gemini Vision AI Key for cursive handwriting -->
+        <details style="margin-top:12px;background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.22);border-radius:var(--radius-md);padding:10px 12px">
+          <summary style="font-size:12px;font-weight:800;color:var(--primary);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between">
+            <span>Qo'lyozma aniqligini 2x oshirish (Ixtiyoriy AI kalit & Maslahatlar)</span>
+            <span style="font-size:11px;opacity:0.8">▼</span>
+          </summary>
+          <div style="margin-top:10px;font-size:11.5px;color:var(--text-muted);line-height:1.5">
+            <p style="margin:0 0 8px">Oddiy bosma va tushunarli qo'lyozma rasm uchun kalit shart emas. Agar juda murakkab qo'lyozma daftarni AI Vision orqali o'qitmoqchi bo'lsangiz, bepul Google Gemini API kalitingizni saqlashingiz mumkin:</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <input type="password" id="ocrGeminiApiKeyInput" class="form-input" style="flex:1;min-width:160px;padding:6px 10px;font-size:12px" placeholder="AIza... (ixtiyoriy Gemini kalit)">
+              <button type="button" class="btn-action-sm" onclick="saveOcrGeminiKey()" style="font-size:12px">Saqlash</button>
+            </div>
+          </div>
+        </details>
       </div>
 
-      <!-- STEP 2: SCANNING & PROCESSING ANIMATION -->
-      <div id="ocrStepScanning" style="display:none;padding:20px 0;text-align:center">
-        <div class="ocr-scanner-frame" style="max-height:260px;margin:0 auto 18px;max-width:380px;position:relative;border-radius:var(--radius-lg);overflow:hidden;border:2px solid var(--primary);box-shadow:0 0 25px rgba(99,102,241,0.35);background:#000">
-          <img id="ocrPreviewImage" src="" alt="OCR Preview" style="width:100%;height:240px;object-fit:contain;display:block">
+      <!-- STEP 2: SCANNING & PROCESSING ANIMATION WITH REAL PROGRESS BAR -->
+      <div id="ocrStepScanning" style="display:none;padding:14px 0;text-align:center;overflow-y:auto;flex:1">
+        <div class="ocr-scanner-frame" style="max-height:220px;margin:0 auto 14px;max-width:340px;position:relative;border-radius:var(--radius-lg);overflow:hidden;border:2px solid var(--primary);box-shadow:0 0 25px rgba(99,102,241,0.35);background:#000">
+          <img id="ocrPreviewImage" src="" alt="OCR Preview" style="width:100%;height:210px;object-fit:contain;display:block">
           <div class="ocr-scan-line"></div>
         </div>
 
-        <div id="ocrStatusBadge" style="font-size:16px;font-weight:900;color:var(--primary);margin-bottom:8px">
-          🤖 AI Matnni Tahlil Qilmoqda...
+        <div id="ocrStatusBadge" style="font-size:15px;font-weight:900;color:var(--primary);margin-bottom:8px">
+          1/3: Rasm tahlilga tayyorlanmoqda...
         </div>
-        <div class="ocr-progress-shell" style="max-width:400px;margin:0 auto 10px;height:12px;background:var(--bg-elevated);border-radius:var(--radius-full);overflow:hidden;border:1px solid var(--border-strong)">
-          <div class="ocr-progress-fill" id="ocrProgressBar" style="width:20%;height:100%;background:linear-gradient(90deg,#6366F1,#EC4899);border-radius:var(--radius-full);transition:width 0.3s ease"></div>
+        <div class="ocr-progress-shell" style="max-width:400px;margin:0 auto 8px;height:12px;background:var(--bg-elevated);border-radius:var(--radius-full);overflow:hidden;border:1px solid var(--border-strong)">
+          <div class="ocr-progress-fill" id="ocrProgressBar" style="width:15%;height:100%;background:linear-gradient(90deg,#6366F1,#EC4899);border-radius:var(--radius-full);transition:width 0.3s ease"></div>
         </div>
-        <div id="ocrProgressDetails" style="font-size:12px;color:var(--text-muted)">
-          Rasm yuklandi. Matn elementlari aniqlanmoqda...
+        <div id="ocrProgressDetails" style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
+          Iltimos kuting, so'zlar ajratilmoqda va tarjima qilinmoqda...
         </div>
+        <button type="button" class="btn-action-sm" onclick="cancelOcrScan()" style="font-size:12px;padding:6px 14px">Bekor qilish</button>
       </div>
 
-      <!-- STEP 3: REVIEW & EDIT EXTRACTED WORDS -->
-      <div id="ocrStepReview" style="display:none;flex-direction:column;flex:1;overflow:hidden">
-        <!-- Captured Photo Thumbnail Banner -->
-        <div style="display:flex;align-items:center;gap:12px;background:var(--bg-elevated);border:1.5px solid var(--border-subtle);border-radius:var(--radius-lg);padding:10px 14px;margin-bottom:12px">
-          <img id="ocrReviewThumb" src="" alt="Skanerlangan rasm" style="width:64px;height:64px;object-fit:cover;border-radius:var(--radius-md);border:1.5px solid var(--primary);flex-shrink:0;background:#000">
-          <div style="flex:1;min-width:0">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-              <span style="font-size:13px;font-weight:900;color:var(--text-main)">📸 Olingan Rasm</span>
-              <span id="ocrStatusMiniBadge" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:var(--radius-full);background:rgba(99,102,241,0.2);color:var(--primary)">Tahlil qilinmoqda</span>
+      <!-- STEP 3: REVIEW & EDIT EXTRACTED WORDS (FINLING-STYLE INLINE EDITOR) -->
+      <div id="ocrStepReview" style="display:none;flex-direction:column;flex:1;overflow:hidden;min-height:0">
+        <!-- Captured Photo Thumbnail Banner + Append Photo -->
+        <div style="display:flex;align-items:center;gap:10px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:8px 10px;margin-bottom:10px;flex-shrink:0;flex-wrap:wrap">
+          <img id="ocrReviewThumb" src="" alt="Rasm" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1.5px solid var(--primary);flex-shrink:0;background:#000;display:none">
+          <div style="flex:1;min-width:130px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-size:13px;font-weight:900;color:var(--text-main)" id="ocrDetectedCountBadge">0 ta so'z</span>
+              <span id="ocrStatusMiniBadge" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:var(--radius-full);background:rgba(16,185,129,0.18);color:#10B981">Tayyor</span>
             </div>
-            <div style="font-size:11px;color:var(--text-muted);line-height:1.4" id="ocrScanSubtext">Ushbu rasm Unit va Wordlarga avtomatik biriktiriladi</div>
+            <div style="font-size:11px;color:var(--text-muted);line-height:1.3;margin-top:2px" id="ocrScanSubtext">Har bir so'z va tarjimani tekshirib tahrirlashingiz mumkin</div>
           </div>
-          <button class="btn-ghost-sm" onclick="resetOcrModal()" style="font-size:11px;padding:6px 10px;white-space:nowrap" title="Boshqa rasm olish">🔄 Boshqa</button>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button type="button" class="btn-action-sm" onclick="triggerAppendPhotoMenu()" style="font-size:11px;padding:5px 9px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px" title="Yana sahifani rasmga olib qo'shish">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              <span>+ Yana Rasm</span>
+            </button>
+            <button type="button" class="btn-action-sm" onclick="translateAllMissingOcrRows()" id="ocrRetranslateAllBtn" style="font-size:11px;padding:5px 9px;white-space:nowrap" title="Bo'sh tarjimalarni avtomatik to'ldirish">✨ Tarjima</button>
+          </div>
         </div>
 
-        <!-- Target Unit Config Header -->
-        <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:14px;margin-bottom:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
-            <div>
-              <span style="font-size:14px;font-weight:900;color:var(--text-main)">Topilgan So'zlar: </span>
-              <span style="font-size:14px;font-weight:900;color:var(--primary)" id="ocrDetectedCountBadge">0 ta</span>
-            </div>
-            <div style="font-size:11px;color:var(--text-muted)">Har 20 ta so'zdan avto Unit shakllanadi</div>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center">
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);white-space:nowrap">To'plam / Unit Nomi:</span>
-            <input type="text" id="ocrTargetUnitName" class="form-input" style="padding:6px 12px;font-size:13px;flex:1" value="Lug'at Daftari (Skanerlangan)">
-          </div>
+        <!-- Column Headings -->
+        <div style="display:grid;grid-template-columns:1fr 1.15fr 66px;gap:6px;padding:0 8px 4px;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--text-muted);flex-shrink:0">
+          <span id="ocrColTermLabel">So'z</span>
+          <span id="ocrColUzLabel">Tarjimasi</span>
+          <span style="text-align:right">Amal</span>
         </div>
 
         <!-- Words List (Scrollable) -->
-        <div id="ocrWordsContainer" style="flex:1;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:6px">
+        <div id="ocrWordsContainer" style="flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px">
           <!-- Dynamically populated by renderOcrReviewList() -->
         </div>
 
-        <!-- Add extra word manually -->
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)">
-          <button class="btn-ghost" onclick="addOcrEmptyWordRow()" style="font-size:12px;padding:6px 12px">
-            <span>➕</span>
-            <span>Yana So'z Qo'shish</span>
-          </button>
-          <span style="font-size:11px;color:var(--text-muted)">Istalgan so'z yoki tarjimani o'zgartirishingiz mumkin</span>
+        <!-- Always-Ready Inline Bottom Quick-Add Row (like Finling bottom input bar) -->
+        <div class="ocr-inline-add-bar" style="flex-shrink:0">
+          <input type="text" id="ocrNewTermInput" class="ocr-cell-input" style="flex:1;min-width:105px" placeholder="Yangi so'z..." onkeydown="handleOcrInlineTermKey(event)">
+          <input type="text" id="ocrNewUzInput" class="ocr-cell-input" style="flex:1.15;min-width:110px" placeholder="Tarjimasi (avto)" onkeydown="handleOcrInlineUzKey(event)">
+          <button type="button" class="btn-action-sm" onclick="addInlineOcrWord()" style="padding:7px 12px;font-size:12px;font-weight:800;white-space:nowrap;background:var(--primary);color:#fff;border:none">+ Qo'shish</button>
         </div>
 
         <!-- Bottom Actions -->
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px">
-          <button class="btn-ghost" onclick="resetOcrModal()" style="font-size:13px">
-            <span>← Qayta Rasmga Olish</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap;flex-shrink:0">
+          <button type="button" class="btn-ghost" onclick="resetOcrModal(true)" style="font-size:12.5px;padding:8px 12px">
+            <span>← Qayta</span>
           </button>
-          <button class="btn-primary" onclick="confirmOcrAndGenerateFlashcards()" id="ocrConfirmBtn" style="font-weight:900;font-size:14px;padding:12px 22px;background:linear-gradient(135deg,#6366F1,#EC4899);border:none;box-shadow:0 8px 25px rgba(236,72,153,0.4);display:flex;align-items:center;gap:6px">
-            <span>✨ Flashcard Qilish (Unit va Lug'atga Qo'shish)</span>
-            <span id="ocrConfirmCountBadge">(0 ta)</span>
-          </button>
+          <div style="display:flex;gap:8px;flex:1;justify-content:flex-end;flex-wrap:wrap">
+            <button type="button" class="btn-action-sm" onclick="confirmOcrAndGenerateFlashcards(false)" style="font-size:12.5px;font-weight:800;padding:10px 14px">
+              💾 Saqlash
+            </button>
+            <button type="button" class="btn-primary" onclick="confirmOcrAndGenerateFlashcards(true)" id="ocrConfirmBtn" style="font-weight:900;font-size:13px;padding:10px 18px;background:linear-gradient(135deg,#6366F1,#EC4899);border:none;box-shadow:0 6px 20px rgba(236,72,153,0.35);display:inline-flex;align-items:center;gap:6px">
+              <span>🚀 Saqlash va Yodlash</span>
+              <span id="ocrConfirmCountBadge">(0)</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -7957,7 +8121,7 @@
           </p>
           <a href="https://github.com/jaxongir11-IT/essential-english-vocab/releases/latest/download/EssentialEnglishVocab.apk" target="_blank" class="btn-hero-ghost" style="width:100%;text-align:center;padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#4F46E5,#7C3AED);text-decoration:none;border-radius:var(--radius-md);box-shadow:0 6px 20px rgba(79,70,229,0.3)">
             <span>📦</span>
-            <span>EssentialEnglishVocab.apk Yuklab Olish (Eng yangi versiya v1.0.6)</span>
+            <span>EssentialEnglishVocab.apk Yuklab Olish (Eng yangi versiya v1.0.7)</span>
           </a>
           <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.4">
             <em>Eslatma: Telefonda o'rnatayotganda "Noma'lum manbalarga ruxsat berish" (Allow from this source) ni tasdiqlang.</em>
@@ -8410,8 +8574,19 @@
       let stateChanged = false;
 
       appState.customDecks.forEach(deck => {
-        // If deck has fewer than 20 words (like user's 5-word deck) or incomplete units, auto-expand to 10 full units
-        if (!deck.words || deck.words.length < 20) {
+        const keepExact = Boolean(deck.preserveExactWords || deck.isOcrDeck || String(deck.id).startsWith('book_ocr_'));
+
+        if (keepExact) {
+          deck.words = (deck.words || []).map((w, idx) => ({
+            ...w,
+            unit: Math.floor(idx / 20) + 1,
+            book: deck.id
+          }));
+          deck.unitsCount = Math.max(1, Math.ceil(deck.words.length / 20));
+          if (!UNIT_TOPICS[deck.id]) {
+            UNIT_TOPICS[deck.id] = (appState.customTopics && appState.customTopics[deck.id]) || Array.from({ length: deck.unitsCount }, (_, i) => `Unit ${i + 1}: ${deck.title}`);
+          }
+        } else if (!deck.words || deck.words.length < 20) {
           const unitsCount = 10;
           const expanded = generateRichCurriculumWords(deck.title, unitsCount, deck.words || [], deck.id);
           deck.words = expanded;
@@ -10223,14 +10398,45 @@
       } catch (e) {}
     }
 
-    function playSpeech(text, rate = 0.9) {
-      if ('speechSynthesis' in window) {
+    const OCR_SPEECH_LANG_MAP = {
+      en: 'en-US',
+      de: 'de-DE',
+      ru: 'ru-RU',
+      tr: 'tr-TR',
+      fr: 'fr-FR',
+      es: 'es-ES',
+      it: 'it-IT',
+      ko: 'ko-KR',
+      ar: 'ar-SA',
+      uz: 'uz-UZ',
+      auto: 'en-US'
+    };
+
+    function getDeckSpeechLang(bookId) {
+      if (bookId && appState.customDecks) {
+        const deck = appState.customDecks.find(d => String(d.id) === String(bookId));
+        if (deck && deck.speechLang) return deck.speechLang;
+        if (deck && deck.sourceLang && OCR_SPEECH_LANG_MAP[deck.sourceLang]) return OCR_SPEECH_LANG_MAP[deck.sourceLang];
+      }
+      return 'en-US';
+    }
+
+    function playSpeech(text, rate = 0.9, lang = null) {
+      if (!text || !('speechSynthesis' in window)) return;
+      try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-US';
+        const targetLang = lang || OCR_SPEECH_LANG_MAP[appState?.ocrSourceLang] || 'en-US';
+        u.lang = targetLang;
         u.rate = rate;
+        if (typeof appVoicesList !== 'undefined' && appVoicesList.length > 0) {
+          const shortCode = targetLang.split('-')[0].toLowerCase();
+          const matchedVoice = appVoicesList.find(v => (v.lang || '').toLowerCase() === targetLang.toLowerCase())
+            || appVoicesList.find(v => (v.lang || '').toLowerCase().startsWith(shortCode));
+          if (matchedVoice) u.voice = matchedVoice;
+        }
         window.speechSynthesis.speak(u);
-      }
+      } catch (e) {}
     }
 
     /* Navigation */
@@ -10565,7 +10771,8 @@
                 <div class="book-meta" style="flex:1;min-width:0">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                     <span class="book-level-tag" style="background:rgba(236,72,153,0.18);color:#F472B6">Maxsus Kitob</span>
-                    <button class="cover-change-btn" onclick="openDirectCardFilePicker(event, '${deck.id}')" title="Kompyuteringizdan rasm tanlash (1-bosish bilan)">📁 Rasm Yuklash</button>
+                    <button class="cover-change-btn" onclick="openCustomDeckEditor(event, '${deck.id}')" title="So'zlarni tahrirlash va rasm skanerlash" style="background:rgba(99,102,241,0.18);color:var(--primary);border-color:rgba(99,102,241,0.35)">✏️ Tahrirlash</button>
+                    <button class="cover-change-btn" onclick="openDirectCardFilePicker(event, '${deck.id}')" title="Kompyuteringizdan rasm tanlash (1-bosish bilan)">📁 Muqova</button>
                     <button class="cover-change-btn" onclick="openBookCoverModal(event, '${deck.id}')" style="padding:3px 6px" title="Muqova sozlamalari (URL, qidirish, 3D)">⚙️</button>
                     <button onclick="handleDeleteCustomBookClick(event, '${deck.id}')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:13px;padding:2px 4px" title="Ushbu maxsus kitobni o'chirish">🗑️</button>
                   </div>
@@ -10804,6 +11011,7 @@
        ========================================================================== */
     let studyQueue = [];
     let currentStudyIndex = 0;
+    let initialStudyChamberHtml = '';
 
     function startDailySession() {
       const now = new Date();
@@ -10826,6 +11034,15 @@
     }
 
     function initStudySession() {
+      const chamber = document.querySelector('.study-chamber');
+      if (chamber) {
+        if (!initialStudyChamberHtml && document.getElementById('studyFlashcard')) {
+          initialStudyChamberHtml = chamber.innerHTML;
+        } else if (!document.getElementById('studyFlashcard') && initialStudyChamberHtml) {
+          chamber.innerHTML = initialStudyChamberHtml;
+          if (typeof initFlashcardTouchGestures === 'function') initFlashcardTouchGestures();
+        }
+      }
       let words = CORE_WORDS_DB.filter(w => String(w.book) === String(appState.activeBook) && w.unit === appState.activeUnit);
       if (words.length === 0) {
         words = CORE_WORDS_DB.filter(w => String(w.book) === String(appState.activeBook));
@@ -10892,7 +11109,7 @@
       if (isFlipped) {
         btns.style.display = 'grid';
         const w = studyQueue[currentStudyIndex];
-        if (w) playSpeech(w.term);
+        if (w) playSpeech(w.term, 0.9, w.speechLang || getDeckSpeechLang(w.book));
       } else {
         btns.style.display = 'none';
       }
@@ -10952,10 +11169,14 @@
 
     function playPronunciation() {
       const w = studyQueue[currentStudyIndex];
-      if (w) playSpeech(w.term);
+      if (w) playSpeech(w.term, 0.9, w.speechLang || getDeckSpeechLang(w.book));
     }
 
     function showUnitMasteryTest() {
+      const chamber = document.querySelector('.study-chamber');
+      if (!initialStudyChamberHtml && chamber && document.getElementById('studyFlashcard')) {
+        initialStudyChamberHtml = chamber.innerHTML;
+      }
       triggerConfettiParticles();
       playSfx('chime');
 
@@ -11249,12 +11470,15 @@
         });
         content.appendChild(grid);
       } else if (currentQuizMode === 'spelling') {
+        const qLang = q.speechLang || getDeckSpeechLang(q.book);
         content.innerHTML = `
-          <button class="fc-audio-btn" style="margin:0 auto 16px" onclick="playSpeech('${q.term}')">🔊</button>
+          <button class="fc-audio-btn" style="margin:0 auto 16px;display:inline-flex;align-items:center;justify-content:center" onclick="playSpeech('${escapeHtml(q.term)}', 0.9, '${qLang}')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          </button>
           <input type="text" id="spellingInput" placeholder="Eshitgan so'zingizni yozing..." style="width:100%;padding:14px;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:var(--radius-md);text-align:center;font-size:16px;margin-bottom:12px">
-          <button class="btn-hero" style="width:100%;justify-content:center" onclick="checkSpelling('${q.term}')">Tekshirish</button>
+          <button class="btn-hero" style="width:100%;justify-content:center" onclick="checkSpelling('${escapeHtml(q.term)}')">Tekshirish</button>
         `;
-        playSpeech(q.term);
+        playSpeech(q.term, 0.9, qLang);
       } else if (currentQuizMode === 'context') {
         const masked = (q.ex || '').replace(new RegExp(q.term, 'gi'), '__________');
         document.getElementById('quizPromptHeading').textContent = `"${masked}"`;
@@ -11425,8 +11649,10 @@
     let activeModalWord = null;
     function openWordModal(w) {
       activeModalWord = w;
+      const customDeckObj = appState.customDecks && appState.customDecks.find(d => String(d.id) === String(w.book));
+      const bookTitle = customDeckObj ? customDeckObj.title : `Book ${w.book}`;
       document.getElementById('modalPos').textContent = String(w.pos || 'word').toUpperCase();
-      document.getElementById('modalUnit').textContent = `Book ${w.book} • Unit ${w.unit}`;
+      document.getElementById('modalUnit').textContent = `${bookTitle} • Unit ${w.unit}`;
       document.getElementById('modalTerm').textContent = w.term;
       document.getElementById('modalIpa').textContent = w.ipa || '';
       document.getElementById('modalUz').textContent = w.uz;
@@ -11445,7 +11671,7 @@
       }
 
       document.getElementById('wordDetailModal').classList.add('open');
-      playSpeech(w.term);
+      playSpeech(w.term, 0.9, w.speechLang || getDeckSpeechLang(w.book));
     }
 
     function closeWordModal() {
@@ -11454,7 +11680,7 @@
     }
 
     function playModalAudio() {
-      if (activeModalWord) playSpeech(activeModalWord.term);
+      if (activeModalWord) playSpeech(activeModalWord.term, 0.9, activeModalWord.speechLang || getDeckSpeechLang(activeModalWord.book));
     }
 
     /* ==========================================================================
@@ -11609,16 +11835,19 @@
                 </div>
               </div>
               <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--border-subtle);flex-wrap:wrap">
-                <button class="cover-change-btn" onclick="openDirectCardFilePicker(event, '${deck.id}')" style="font-size:11px" title="Kompyuterdan rasm tanlash">
-                  📁 Rasm Yuklash
+                <button class="cover-change-btn" onclick="openCustomDeckEditor(event, '${deck.id}')" style="font-size:11px;background:rgba(99,102,241,0.18);color:var(--primary);border-color:rgba(99,102,241,0.35)" title="So'zlarni tahrirlash va yangi rasm qo'shish">
+                  ✏️ Tahrirlash
+                </button>
+                <button class="cover-change-btn" onclick="openDirectCardFilePicker(event, '${deck.id}')" style="font-size:11px" title="Kompyuterdan muqova tanlash">
+                  📁 Muqova
                 </button>
                 <button class="cover-change-btn" onclick="openBookCoverModal(event, '${deck.id}')" style="font-size:11px;padding:3px 6px" title="Muqova sozlamalari">
                   ⚙️
                 </button>
-                <button class="btn-action-sm" onclick="toggleBookStatus(${deck.id})" style="flex:1">
+                <button class="btn-action-sm" onclick="toggleBookStatus('${deck.id}')" style="flex:1">
                   ${enabled ? '⚪ O\'chirish' : '🟢 Yoqish'}
                 </button>
-                <button class="btn-action-sm" style="color:var(--error);border-color:rgba(239,68,68,0.3)" onclick="deleteCustomDeck(${deck.id})" title="Butunlay o'chirish">
+                <button class="btn-action-sm" style="color:var(--error);border-color:rgba(239,68,68,0.3)" onclick="deleteCustomDeck('${deck.id}')" title="Butunlay o'chirish">
                   🗑️
                 </button>
               </div>
@@ -17326,33 +17555,235 @@ async function submitModernRegister() {
     }
 
     /* ==========================================================================
-       AI PHOTO & NOTEBOOK OCR FLASHCARD & MOBILE SWIPE ENGINE
+       AI PHOTO, ML KIT & MULTILINGUAL OCR + AUTO-TRANSLATE TOPIC EDITOR ENGINE
        ========================================================================== */
+    const OCR_PREFS_STORAGE_KEY = 'essential_vocab_ocr_prefs_v2';
+    const OCR_LANG_LABELS = {
+      en: 'Inglizcha',
+      de: 'Nemischa',
+      ru: 'Ruscha',
+      tr: 'Turkcha',
+      fr: 'Fransuzcha',
+      es: 'Ispancha',
+      it: 'Italiyancha',
+      ko: 'Koreyscha',
+      ar: 'Arabcha',
+      uz: "O'zbekcha",
+      auto: 'Avto aniqlash'
+    };
+    const OCR_TESSERACT_MAP = {
+      en: 'eng',
+      de: 'deu',
+      ru: 'rus',
+      tr: 'tur',
+      fr: 'fra',
+      es: 'spa',
+      it: 'ita',
+      ko: 'kor',
+      ar: 'ara',
+      auto: 'eng'
+    };
+    const OCR_SPACE_LANG_MAP = {
+      en: 'eng',
+      de: 'ger',
+      ru: 'rus',
+      tr: 'tur',
+      fr: 'fre',
+      es: 'spa',
+      it: 'ita',
+      ko: 'kor',
+      ar: 'ara',
+      auto: 'auto'
+    };
+
     let ocrDetectedWords = [];
     let ocrSelectedImageSrc = null;
+    let ocrAppendMode = false;
+    let editingCustomDeckId = null;
+    let ocrActiveScanToken = 0;
+
+    function loadOcrPrefs() {
+      try {
+        const raw = localStorage.getItem(OCR_PREFS_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { sourceLang: 'en', targetLang: 'uz', autoTranslate: true, geminiKey: '' };
+    }
+
+    function saveOcrPrefs(partial) {
+      const cur = loadOcrPrefs();
+      const next = { ...cur, ...partial };
+      try {
+        localStorage.setItem(OCR_PREFS_STORAGE_KEY, JSON.stringify(next));
+      } catch (e) {}
+      return next;
+    }
+
+    function applyOcrPrefsToUI() {
+      const prefs = loadOcrPrefs();
+      const srcEl = document.getElementById('ocrSourceLang');
+      const tgtEl = document.getElementById('ocrTargetLang');
+      const autoEl = document.getElementById('ocrAutoTranslateChk');
+      const keyEl = document.getElementById('ocrGeminiApiKeyInput');
+      if (srcEl && prefs.sourceLang) srcEl.value = prefs.sourceLang;
+      if (tgtEl && prefs.targetLang) tgtEl.value = prefs.targetLang;
+      if (autoEl && typeof prefs.autoTranslate === 'boolean') autoEl.checked = prefs.autoTranslate;
+      if (keyEl && prefs.geminiKey) keyEl.value = prefs.geminiKey;
+      updateOcrLangLabels();
+    }
+
+    function getSelectedOcrLangs() {
+      const srcEl = document.getElementById('ocrSourceLang');
+      const tgtEl = document.getElementById('ocrTargetLang');
+      const autoEl = document.getElementById('ocrAutoTranslateChk');
+      return {
+        sourceLang: (srcEl && srcEl.value) || 'en',
+        targetLang: (tgtEl && tgtEl.value) || 'uz',
+        autoTranslate: autoEl ? autoEl.checked : true
+      };
+    }
+
+    function updateOcrLangLabels() {
+      const { sourceLang, targetLang } = getSelectedOcrLangs();
+      const colTerm = document.getElementById('ocrColTermLabel');
+      const colUz = document.getElementById('ocrColUzLabel');
+      const newTermInp = document.getElementById('ocrNewTermInput');
+      const newUzInp = document.getElementById('ocrNewUzInput');
+      const srcLabel = OCR_LANG_LABELS[sourceLang] || "So'z";
+      const tgtLabel = OCR_LANG_LABELS[targetLang] || 'Tarjimasi';
+      if (colTerm) colTerm.textContent = `So'z (${srcLabel})`;
+      if (colUz) colUz.textContent = `Tarjimasi (${tgtLabel})`;
+      if (newTermInp) newTermInp.placeholder = `Yangi so'z (${srcLabel})...`;
+      if (newUzInp) newUzInp.placeholder = `${tgtLabel} tarjimasi (bo'sh qolsa avto)`;
+    }
+
+    function onOcrLangChanged() {
+      const { sourceLang, targetLang, autoTranslate } = getSelectedOcrLangs();
+      saveOcrPrefs({ sourceLang, targetLang, autoTranslate });
+      updateOcrLangLabels();
+    }
+
+    function saveOcrGeminiKey() {
+      const inp = document.getElementById('ocrGeminiApiKeyInput');
+      const val = inp ? inp.value.trim() : '';
+      saveOcrPrefs({ geminiKey: val });
+      showToast(val ? "AI Vision API kaliti saqlandi!" : "AI kaliti tozalandi.", val ? "success" : "info");
+    }
 
     function openPhotoOcrModal() {
       const modal = document.getElementById('photoOcrModal');
       if (!modal) return;
-      resetOcrModal();
+      editingCustomDeckId = null;
+      ocrAppendMode = false;
+      resetOcrModal(false);
+      applyOcrPrefsToUI();
+      const titleEl = document.getElementById('ocrModalTitle');
+      const subEl = document.getElementById('ocrModalSubtitle');
+      if (titleEl) titleEl.textContent = "Rasmdan So'zlar Olish";
+      if (subEl) subEl.textContent = "Kitob yoki daftarni rasmga oling — so'zlar o'qilib, avtomatik tarjima qilinadi!";
+      const nameEl = document.getElementById('ocrTargetUnitName');
+      const nextTopicNum = ((appState.customDecks && appState.customDecks.length) || 0) + 1;
+      if (nameEl) nameEl.value = `${nextTopicNum}-mavzu (Skaner)`;
+      modal.classList.add('open');
+    }
+
+    function openCustomDeckEditor(event, deckId) {
+      if (event) {
+        event.stopPropagation();
+        event.preventDefault();
+      }
+      const deck = (appState.customDecks || []).find(d => String(d.id) === String(deckId));
+      if (!deck) {
+        showToast("Mavzu topilmadi!", "error");
+        return;
+      }
+      const modal = document.getElementById('photoOcrModal');
+      if (!modal) return;
+
+      editingCustomDeckId = deck.id;
+      ocrAppendMode = false;
+      ocrActiveScanToken++;
+      ocrSelectedImageSrc = (deck.coverImage && deck.coverImage.startsWith('data:')) ? deck.coverImage : null;
+      ocrDetectedWords = (deck.words || []).map(w => ({
+        id: w.id,
+        term: w.term || '',
+        pos: w.pos || 'noun',
+        ipa: w.ipa || '',
+        uz: w.uz || '',
+        en: w.en || '',
+        ex: w.ex || '',
+        imageUrl: w.imageUrl || null,
+        speechLang: w.speechLang || deck.speechLang || null
+      }));
+
+      applyOcrPrefsToUI();
+      if (deck.sourceLang) {
+        const srcEl = document.getElementById('ocrSourceLang');
+        if (srcEl) srcEl.value = deck.sourceLang;
+      }
+      if (deck.targetLang) {
+        const tgtEl = document.getElementById('ocrTargetLang');
+        if (tgtEl) tgtEl.value = deck.targetLang;
+      }
+      updateOcrLangLabels();
+
+      const titleEl = document.getElementById('ocrModalTitle');
+      const subEl = document.getElementById('ocrModalSubtitle');
+      const nameEl = document.getElementById('ocrTargetUnitName');
+      if (titleEl) titleEl.textContent = "Mavzuni Tahrirlash";
+      if (subEl) subEl.textContent = "So'zlarni tuzating, yangi so'z qo'shing yoki rasmdan qo'shimcha sahifa skanerlang";
+      if (nameEl) nameEl.value = deck.title || 'Mavzu';
+
+      showOcrStep('review');
+      const thumb = document.getElementById('ocrReviewThumb');
+      if (thumb) {
+        if (ocrSelectedImageSrc) {
+          thumb.src = ocrSelectedImageSrc;
+          thumb.style.display = 'block';
+        } else {
+          thumb.style.display = 'none';
+        }
+      }
+      const miniBadge = document.getElementById('ocrStatusMiniBadge');
+      if (miniBadge) {
+        miniBadge.textContent = '✏️ Tahrirlash';
+        miniBadge.style.background = 'rgba(99,102,241,0.18)';
+        miniBadge.style.color = 'var(--primary)';
+      }
+      renderOcrReviewList();
       modal.classList.add('open');
     }
 
     function closePhotoOcrModal(e) {
       if (e && e.target && e.target !== document.getElementById('photoOcrModal')) return;
+      ocrActiveScanToken++;
       const modal = document.getElementById('photoOcrModal');
       if (modal) modal.classList.remove('open');
     }
 
-    function resetOcrModal() {
-      ocrDetectedWords = [];
-      ocrSelectedImageSrc = null;
+    function showOcrStep(stepName) {
       const captureStep = document.getElementById('ocrStepCapture');
       const scanStep = document.getElementById('ocrStepScanning');
       const reviewStep = document.getElementById('ocrStepReview');
-      if (captureStep) captureStep.style.display = 'block';
-      if (scanStep) scanStep.style.display = 'none';
-      if (reviewStep) reviewStep.style.display = 'none';
+      if (captureStep) captureStep.style.display = (stepName === 'capture') ? 'block' : 'none';
+      if (scanStep) scanStep.style.display = (stepName === 'scanning') ? 'block' : 'none';
+      if (reviewStep) reviewStep.style.display = (stepName === 'review') ? 'flex' : 'none';
+    }
+
+    function resetOcrModal(keepWordsIfAppending = false) {
+      ocrActiveScanToken++;
+      if (!keepWordsIfAppending && !ocrAppendMode) {
+        ocrDetectedWords = [];
+        ocrSelectedImageSrc = null;
+      }
+      if (keepWordsIfAppending && ocrAppendMode && ocrDetectedWords.length > 0) {
+        ocrAppendMode = false;
+        showOcrStep('review');
+        renderOcrReviewList();
+        return;
+      }
+      ocrAppendMode = false;
+      showOcrStep('capture');
 
       const camInput = document.getElementById('ocrCameraInput');
       if (camInput) camInput.value = '';
@@ -17364,22 +17795,73 @@ async function submitModernRegister() {
       if (prevImg) prevImg.src = '';
     }
 
+    function openEmptyOcrEditor() {
+      ocrAppendMode = false;
+      showOcrStep('review');
+      const thumb = document.getElementById('ocrReviewThumb');
+      if (thumb) thumb.style.display = 'none';
+      const miniBadge = document.getElementById('ocrStatusMiniBadge');
+      if (miniBadge) {
+        miniBadge.textContent = "Qo'lda kiritish";
+        miniBadge.style.background = 'rgba(99,102,241,0.18)';
+        miniBadge.style.color = 'var(--primary)';
+      }
+      renderOcrReviewList();
+      setTimeout(() => {
+        const inp = document.getElementById('ocrNewTermInput');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function triggerOcrCameraCapture() {
+      const inp = document.getElementById('ocrCameraInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function triggerOcrGalleryUpload() {
+      const inp = document.getElementById('ocrGalleryInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    function triggerAppendPhotoMenu() {
+      ocrAppendMode = true;
+      showOcrStep('capture');
+      showToast("Yangi sahifani rasmga oling yoki galereyadan tanlang — so'zlar ro'yxatga qo'shiladi!", "info");
+    }
+
+    function cancelOcrScan() {
+      ocrActiveScanToken++;
+      if (ocrDetectedWords.length > 0) {
+        ocrAppendMode = false;
+        showOcrStep('review');
+        renderOcrReviewList();
+      } else {
+        showOcrStep('capture');
+      }
+    }
+
     function handleOcrFileInput(input) {
       if (!input || !input.files || !input.files[0]) return;
       const file = input.files[0];
-      if (!file.type.startsWith('image/')) {
+      if (!file.type.startsWith('image/') && !/\.(jpg|jpeg|png|webp|heic)$/i.test(file.name || '')) {
         showToast("Iltimos, rasm faylini tanlang (JPG, PNG, WebP)!", "error");
         return;
       }
 
-      showToast("📸 Rasm qabul qilindi, tayyorlanmoqda...", "info");
-
       const reader = new FileReader();
       reader.onload = function(e) {
         const rawSrc = e.target.result;
-        compressImageToDataUrl(rawSrc, 1200, 0.85, (compressedSrc) => {
-          ocrSelectedImageSrc = compressedSrc;
-          startOcrProcess(ocrSelectedImageSrc);
+        compressImageToDataUrl(rawSrc, 1600, 0.88, (compressedSrc) => {
+          if (!ocrSelectedImageSrc || !ocrAppendMode) {
+            ocrSelectedImageSrc = compressedSrc;
+          }
+          startOcrProcess(compressedSrc);
         });
       };
       reader.readAsDataURL(file);
@@ -17415,74 +17897,312 @@ async function submitModernRegister() {
       img.src = src;
     }
 
+    function updateScanProgress(pct, titleText, detailText) {
+      const bar = document.getElementById('ocrProgressBar');
+      const badge = document.getElementById('ocrStatusBadge');
+      const details = document.getElementById('ocrProgressDetails');
+      if (bar) bar.style.width = `${Math.max(4, Math.min(100, pct))}%`;
+      if (badge && titleText) badge.textContent = titleText;
+      if (details && detailText) details.textContent = detailText;
+    }
+
+    function runAndroidNativeOcr(dataUrl) {
+      return new Promise((resolve) => {
+        if (!window.AndroidNativeOCR || typeof window.AndroidNativeOCR.recognizeImage !== 'function') {
+          resolve(null);
+          return;
+        }
+        const cbId = 'ocr_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const timer = setTimeout(() => {
+          if (window.__pendingAndroidOcrCallbacks) {
+            delete window.__pendingAndroidOcrCallbacks[cbId];
+          }
+          resolve(null);
+        }, 9000);
+
+        if (!window.__pendingAndroidOcrCallbacks) {
+          window.__pendingAndroidOcrCallbacks = {};
+        }
+        window.__pendingAndroidOcrCallbacks[cbId] = (result) => {
+          clearTimeout(timer);
+          resolve(result);
+        };
+        if (!window.__onAndroidOcrResult) {
+          window.__onAndroidOcrResult = function(id, res) {
+            if (window.__pendingAndroidOcrCallbacks && window.__pendingAndroidOcrCallbacks[id]) {
+              const fn = window.__pendingAndroidOcrCallbacks[id];
+              delete window.__pendingAndroidOcrCallbacks[id];
+              fn(res);
+            }
+          };
+        }
+        try {
+          window.AndroidNativeOCR.recognizeImage(cbId, dataUrl);
+        } catch (e) {
+          clearTimeout(timer);
+          resolve(null);
+        }
+      });
+    }
+
+    function reassembleSpatialOcrLines(linesArr) {
+      if (!Array.isArray(linesArr) || linesArr.length === 0) return '';
+      const valid = linesArr.filter(l => l && l.text && l.text.trim() && typeof l.top === 'number');
+      if (valid.length === 0) return linesArr.map(l => l.text || '').join('\n');
+
+      valid.sort((a, b) => (a.top - b.top) || (a.left - b.left));
+
+      const rowGroups = [];
+      valid.forEach(line => {
+        const lineH = Math.max(14, (line.bottom || line.top + 24) - line.top);
+        const cy = line.top + lineH / 2;
+        const existingGroup = rowGroups.find(g => Math.abs(g.cy - cy) <= Math.max(g.h, lineH) * 0.55);
+        if (existingGroup) {
+          existingGroup.items.push(line);
+          existingGroup.cy = existingGroup.items.reduce((acc, it) => acc + (it.top + Math.max(14, (it.bottom || it.top + 24) - it.top) / 2), 0) / existingGroup.items.length;
+        } else {
+          rowGroups.push({ cy, h: lineH, items: [line] });
+        }
+      });
+
+      return rowGroups.map(g => {
+        g.items.sort((a, b) => (a.left || 0) - (b.left || 0));
+        if (g.items.length === 1) return g.items[0].text.trim();
+        let combined = g.items[0].text.trim();
+        for (let i = 1; i < g.items.length; i++) {
+          const prev = g.items[i - 1];
+          const cur = g.items[i];
+          const isNumberPrefix = /^\d+[\.\)]?$/.test(prev.text.trim());
+          const gap = (cur.left || 0) - (prev.right || 0);
+          if (isNumberPrefix) {
+            combined += ' ' + cur.text.trim();
+          } else if (gap > 25) {
+            combined += '\t' + cur.text.trim();
+          } else {
+            combined += ' ' + cur.text.trim();
+          }
+        }
+        return combined;
+      }).join('\n');
+    }
+
+    async function runGeminiVisionOcr(dataUrl, sourceLang, targetLang, apiKey) {
+      if (!apiKey) return null;
+      try {
+        const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+        const mime = (dataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);/) || [])[1] || 'image/jpeg';
+        const srcName = OCR_LANG_LABELS[sourceLang] || sourceLang;
+        const tgtName = OCR_LANG_LABELS[targetLang] || targetLang;
+        const promptText = `Extract all vocabulary words and phrases from this textbook or notebook image.
+Source language hint: ${sourceLang === 'auto' ? 'Detect automatically' : srcName}.
+Target translation language: ${tgtName}.
+For each entry, if a translation is visible next to it in the image, extract it accurately. If no translation is visible, translate the word accurately into ${tgtName}.
+Return ONLY a valid JSON array with no markdown, strictly in this shape:
+[{"term":"word or phrase","uz":"translation in ${tgtName}"}]
+Skip page numbers, dates, and chapter headers.`;
+
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: mime, data: base64 } }
+              ]
+            }],
+            generationConfig: { temperature: 0.1 }
+          })
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/```json|```/gi, '').trim();
+        const match = cleaned.match(/\[[\s\S]*\]/);
+        if (!match) return null;
+        const arr = JSON.parse(match[0]);
+        if (!Array.isArray(arr) || arr.length === 0) return null;
+        return arr.filter(x => x && x.term && String(x.term).trim().length >= 1).map(x => ({
+          term: String(x.term).trim(),
+          uz: String(x.uz || '').trim(),
+          pos: 'word',
+          ipa: '',
+          en: '',
+          ex: ''
+        }));
+      } catch (e) {
+        console.warn('Gemini Vision OCR fallback:', e);
+        return null;
+      }
+    }
+
+    async function runOcrSpaceEngine(dataUrl, sourceLang) {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 11000);
+        const fd = new FormData();
+        fd.append('apikey', 'helloworld');
+        fd.append('OCREngine', '2');
+        fd.append('scale', 'true');
+        fd.append('isTable', 'true');
+        fd.append('language', OCR_SPACE_LANG_MAP[sourceLang] || 'eng');
+        fd.append('base64Image', dataUrl);
+
+        const res = await fetch('https://api.ocr.space/parse/image', {
+          method: 'POST',
+          body: fd,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return '';
+        const data = await res.json();
+        if (data && !data.IsErroredOnProcessing && Array.isArray(data.ParsedResults) && data.ParsedResults[0]) {
+          return String(data.ParsedResults[0].ParsedText || '').trim();
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    async function preprocessOcrImageToDataUrl(imgSrc) {
+      try {
+        const canvas = await preprocessOcrImage(imgSrc);
+        return canvas.toDataURL('image/jpeg', 0.9);
+      } catch (e) {
+        return imgSrc;
+      }
+    }
+
     async function startOcrProcess(imageSrc) {
-      const captureStep = document.getElementById('ocrStepCapture');
-      const scanStep = document.getElementById('ocrStepScanning');
-      const reviewStep = document.getElementById('ocrStepReview');
-      const reviewThumb = document.getElementById('ocrReviewThumb');
+      const scanToken = ++ocrActiveScanToken;
+      const { sourceLang, targetLang, autoTranslate } = getSelectedOcrLangs();
+      saveOcrPrefs({ sourceLang, targetLang, autoTranslate });
+      const prefs = loadOcrPrefs();
+
+      const prevImg = document.getElementById('ocrPreviewImage');
+      if (prevImg) prevImg.src = imageSrc;
+      showOcrStep('scanning');
+      updateScanProgress(12, "1/3: Rasm tahlilga tayyorlanmoqda...", "Yorug'lik va matn aniqligi oshirilmoqda...");
+
+      let detectedEntries = null;
+      let ocrRawText = '';
+
+      // 1. Preprocess image canvas for sharper OCR
+      const enhancedSrc = await preprocessOcrImageToDataUrl(imageSrc);
+      if (scanToken !== ocrActiveScanToken) return;
+
+      // 2. If user provided Gemini API key, use high-precision Gemini Vision
+      if (prefs.geminiKey) {
+        updateScanProgress(35, "2/3: AI Vision qo'lyozma va matnni o'qimoqda...", "So'zlar va tarjimalar tahlil qilinmoqda...");
+        detectedEntries = await runGeminiVisionOcr(imageSrc, sourceLang, targetLang, prefs.geminiKey);
+        if (scanToken !== ocrActiveScanToken) return;
+      }
+
+      // 3. Try On-Device Android ML Kit OCR first (works offline inside APK, very accurate for Latin scripts!)
+      const isLatinCompatible = !['ru', 'ko', 'ar'].includes(sourceLang);
+      if (!detectedEntries && window.AndroidNativeOCR && isLatinCompatible) {
+        updateScanProgress(38, "2/3: Rasmdagi so'zlar o'qilmoqda...", "Tezkor ML Kit OCR dvigateli ishlamoqda...");
+        const mlRes = await runAndroidNativeOcr(imageSrc);
+        if (scanToken !== ocrActiveScanToken) return;
+        if (mlRes && mlRes.success) {
+          ocrRawText = (mlRes.lines && mlRes.lines.length > 0)
+            ? reassembleSpatialOcrLines(mlRes.lines)
+            : (mlRes.text || '');
+        }
+      }
+
+      // 4. Web / Fallback OCR: Run Cloud OCR Engine 2 + Enhanced Preprocessed Tesseract.js v5
+      if (!detectedEntries && (!ocrRawText || ocrRawText.trim().length < 3)) {
+        updateScanProgress(42, "2/3: Rasmdagi matn o'qilmoqda...", "Aqlli OCR tizimi so'zlarni ajratib olmoqda...");
+
+        const cloudPromise = navigator.onLine ? runOcrSpaceEngine(enhancedSrc, sourceLang) : Promise.resolve('');
+        let cloudText = await cloudPromise;
+        if (scanToken !== ocrActiveScanToken) return;
+
+        if (cloudText && cloudText.trim().length >= 3) {
+          ocrRawText = cloudText;
+        } else if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
+          try {
+            const tessLang = OCR_TESSERACT_MAP[sourceLang] || 'eng';
+            const tessPromise = window.Tesseract.recognize(enhancedSrc, tessLang, {
+              logger: (m) => {
+                if (scanToken !== ocrActiveScanToken) return;
+                if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                  const p = 45 + Math.round(m.progress * 30);
+                  updateScanProgress(p, "2/3: Rasmdagi so'zlar o'qilmoqda...", `Tahlil jarayoni: ${Math.round(m.progress * 100)}%`);
+                } else if (m && m.status && m.status.includes('loading')) {
+                  updateScanProgress(44, "2/3: Til paketi yuklanmoqda...", "Birinchi marta til moduli tayyorlanmoqda...");
+                }
+              }
+            });
+            const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(null), 28000));
+            const res = await Promise.race([tessPromise, timeoutPromise]);
+            if (scanToken !== ocrActiveScanToken) return;
+            if (res && res.data && res.data.text) {
+              ocrRawText = res.data.text;
+            }
+          } catch (err) {
+            console.warn('Tesseract error:', err);
+          }
+        }
+      }
+
+      if (scanToken !== ocrActiveScanToken) return;
+
+      // 5. Parse OCR lines into clean word items
+      if (!detectedEntries) {
+        detectedEntries = parseOcrTextToWords(ocrRawText, sourceLang);
+      }
+
+      // 6. Batch Auto-Translate any word missing translation
+      if (detectedEntries.length > 0 && autoTranslate) {
+        updateScanProgress(78, `3/3: ${detectedEntries.length} ta so'z tarjima qilinmoqda...`, `${OCR_LANG_LABELS[targetLang] || "O'zbekcha"} ma'nolari avtomatik qo'shilmoqda...`);
+        await batchTranslateOcrWords(detectedEntries, sourceLang, targetLang, (donePct) => {
+          if (scanToken !== ocrActiveScanToken) return;
+          updateScanProgress(78 + Math.round(donePct * 0.2), "3/3: Avtomatik tarjima qilinmoqda...", `${detectedEntries.length} ta so'z tarjima qilinmoqda...`);
+        });
+      }
+
+      if (scanToken !== ocrActiveScanToken) return;
+      updateScanProgress(100, "Tayyor!", "Ro'yxat shakllantirildi.");
+
+      // Switch to Step 3 Review / Topic Editor
+      showOcrStep('review');
+      const thumb = document.getElementById('ocrReviewThumb');
+      if (thumb) {
+        thumb.src = ocrSelectedImageSrc || imageSrc;
+        thumb.style.display = 'block';
+      }
+
       const miniBadge = document.getElementById('ocrStatusMiniBadge');
       const subtext = document.getElementById('ocrScanSubtext');
 
-      if (captureStep) captureStep.style.display = 'none';
-      if (scanStep) scanStep.style.display = 'none';
-      if (reviewStep) {
-        reviewStep.style.display = 'flex';
-      }
-      if (reviewThumb) reviewThumb.src = imageSrc;
-
-      if (miniBadge) {
-        miniBadge.textContent = '⏳ AI Tahlil qilmoqda...';
-        miniBadge.style.background = 'rgba(245,158,11,0.2)';
-        miniBadge.style.color = '#F59E0B';
-      }
-      if (subtext) subtext.textContent = "Rasm yuklandi. Matn aniqlanmoqda, so'zlarni hoziroq qo'shishingiz ham mumkin.";
-
-      // Initial word so the list is NEVER empty and the "Flashcard Qilish" button is IMMEDIATELY ready!
-      if (ocrDetectedWords.length === 0) {
-        ocrDetectedWords = [
-          { term: 'vocabulary', pos: 'noun', ipa: '/vəˈkæbjələri/', uz: "Lug'at boyligi", en: 'All the words that a person knows.', ex: 'Reading books expands your vocabulary.' },
-          { term: 'knowledge', pos: 'noun', ipa: '/ˈnɒlɪdʒ/', uz: "Bilim, ma'lumot", en: 'Information and skills acquired through experience.', ex: 'Knowledge is power.' }
-        ];
-        renderOcrReviewList();
-      }
-
-      // Run Tesseract OCR in the background with timeout race
-      try {
-        let ocrRawText = '';
-        if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
-          const ocrPromise = window.Tesseract.recognize(imageSrc, 'eng');
-          const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(null), 5500));
-          const res = await Promise.race([ocrPromise, timeoutPromise]);
-          if (res && res.data && res.data.text) {
-            ocrRawText = res.data.text;
-          }
-        }
-
-        const parsed = parseOcrTextToWords(ocrRawText);
-        if (parsed && parsed.length > 0) {
-          ocrDetectedWords = parsed;
-          if (miniBadge) {
-            miniBadge.textContent = `✅ ${parsed.length} ta so'z aniqlandi`;
-            miniBadge.style.background = 'rgba(16,185,129,0.2)';
-            miniBadge.style.color = '#10B981';
-          }
-          if (subtext) subtext.textContent = "So'zlar lug'at daftari/kitobingizdan avto aniqlandi!";
-          showToast(`🎉 ${parsed.length} ta so'z aniqlandi!`, 'success');
+      if (detectedEntries.length > 0) {
+        if (ocrAppendMode && ocrDetectedWords.length > 0) {
+          const existingSet = new Set(ocrDetectedWords.map(w => (w.term || '').toLowerCase().trim()));
+          const added = detectedEntries.filter(w => !existingSet.has((w.term || '').toLowerCase().trim()));
+          ocrDetectedWords = ocrDetectedWords.concat(added);
+          showToast(`+${added.length} ta yangi so'z ro'yxatga qo'shildi!`, "success");
         } else {
-          if (miniBadge) {
-            miniBadge.textContent = '📝 Rasm yuklandi';
-            miniBadge.style.background = 'rgba(99,102,241,0.2)';
-            miniBadge.style.color = '#6366F1';
-          }
-          if (subtext) subtext.textContent = "Rasm Unit va Wordlarga muvaffaqiyatli biriktirildi. So'zlarni tekshiring:";
+          ocrDetectedWords = detectedEntries;
+          showToast(`🎉 ${detectedEntries.length} ta so'z aniqlandi va tarjima qilindi!`, "success");
         }
-      } catch (err) {
-        console.warn('OCR background non-fatal fallback:', err);
+        ocrAppendMode = false;
         if (miniBadge) {
-          miniBadge.textContent = '📝 Rasm yuklandi';
-          miniBadge.style.background = 'rgba(99,102,241,0.2)';
-          miniBadge.style.color = '#6366F1';
+          miniBadge.textContent = `✅ ${ocrDetectedWords.length} ta so'z`;
+          miniBadge.style.background = 'rgba(16,185,129,0.2)';
+          miniBadge.style.color = '#10B981';
         }
+        if (subtext) subtext.textContent = "Har bir so'z va tarjimani tekshirib tahrirlashingiz mumkin";
+      } else {
+        ocrAppendMode = false;
+        if (miniBadge) {
+          miniBadge.textContent = "Rasm xira yoki bo'sh";
+          miniBadge.style.background = 'rgba(245,158,11,0.2)';
+          miniBadge.style.color = '#F59E0B';
+        }
+        if (subtext) subtext.textContent = "Rasmdan matn topilmadi — yorug'roq joyda qayta oling yoki pastdan qo'lda qo'shing.";
+        showToast("Rasmdan aniq so'z topilmadi. Qayta suratga oling yoki pastdan qo'lda qo'shing!", "info");
       }
 
       renderOcrReviewList();
@@ -17495,10 +18215,10 @@ async function submitModernRegister() {
         img.onload = function() {
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
-          
+
           let w = img.width;
           let h = img.height;
-          const maxDim = 1600;
+          const maxDim = 1800;
           if (w > maxDim || h > maxDim) {
             if (w > h) {
               h = Math.round((h * maxDim) / w);
@@ -17510,7 +18230,6 @@ async function submitModernRegister() {
           }
           canvas.width = w;
           canvas.height = h;
-
           ctx.drawImage(img, 0, 0, w, h);
 
           try {
@@ -17519,7 +18238,7 @@ async function submitModernRegister() {
             for (let i = 0; i < d.length; i += 4) {
               const r = d[i], g = d[i + 1], b = d[i + 2];
               let gray = 0.299 * r + 0.587 * g + 0.114 * b;
-              gray = (gray - 128) * 1.35 + 128;
+              gray = (gray - 128) * 1.4 + 128;
               if (gray < 0) gray = 0;
               if (gray > 255) gray = 255;
               d[i] = gray;
@@ -17537,98 +18256,285 @@ async function submitModernRegister() {
       });
     }
 
-    function processQuickOcrText() {
+    async function translateSingleText(text, sourceLang = 'auto', targetLang = 'uz') {
+      const clean = (text || '').trim();
+      if (!clean) return '';
+      if (sourceLang === 'en' && targetLang === 'uz' && typeof getDictionaryEntry === 'function') {
+        const dict = getDictionaryEntry(clean.toLowerCase());
+        if (dict && dict.uz) return dict.uz;
+      }
+
+      // 1. Google Translate gtx endpoint (CORS: *)
+      try {
+        const sl = (!sourceLang || sourceLang === 'auto') ? 'auto' : sourceLang;
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(clean)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const out = (data[0] || []).map(p => (p && p[0]) || '').join('').trim();
+          if (out) return out;
+        }
+      } catch (e) {}
+
+      // 2. Fallback: MyMemory API
+      try {
+        const sl = (!sourceLang || sourceLang === 'auto') ? 'en' : sourceLang;
+        if (sl !== targetLang) {
+          const url2 = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(sl + '|' + targetLang)}`;
+          const res2 = await fetch(url2);
+          if (res2.ok) {
+            const data2 = await res2.json();
+            const tr = data2?.responseData?.translatedText;
+            if (tr && !String(tr).includes('MYMEMORY WARNING')) return String(tr).trim();
+          }
+        }
+      } catch (e) {}
+
+      return '';
+    }
+
+    async function batchTranslateOcrWords(entries, sourceLang = 'en', targetLang = 'uz', progressCb = null) {
+      if (!Array.isArray(entries) || entries.length === 0) return;
+
+      const missing = [];
+      entries.forEach(item => {
+        if (!item.term) return;
+        if (item.uz && item.uz.trim().length > 0) return;
+        if ((sourceLang === 'en' || sourceLang === 'auto') && targetLang === 'uz' && typeof getDictionaryEntry === 'function') {
+          const dict = getDictionaryEntry(item.term.toLowerCase());
+          if (dict && dict.uz) {
+            item.uz = dict.uz;
+            item.ipa = item.ipa || dict.ipa;
+            item.pos = item.pos || dict.pos;
+            item.en = item.en || dict.en;
+            item.ex = item.ex || dict.ex;
+            return;
+          }
+        }
+        missing.push(item);
+      });
+
+      if (missing.length === 0) return;
+      if (!navigator.onLine) return;
+
+      const BATCH_SIZE = 25;
+      const sl = (!sourceLang || sourceLang === 'auto') ? 'auto' : sourceLang;
+
+      for (let start = 0; start < missing.length; start += BATCH_SIZE) {
+        const chunk = missing.slice(start, start + BATCH_SIZE);
+        const query = chunk.map(it => it.term.replace(/\r?\n/g, ' ').trim()).join('\n');
+        let batchOk = false;
+
+        try {
+          const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(query)}`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const combined = (data[0] || []).map(p => (p && p[0]) || '').join('');
+            const lines = combined.split(/\r?\n/).map(s => s.trim());
+            if (lines.length === chunk.length) {
+              chunk.forEach((it, idx) => {
+                if (lines[idx]) it.uz = lines[idx];
+              });
+              batchOk = true;
+            }
+          }
+        } catch (e) {}
+
+        // If batch split count mismatched, translate items in small parallel bursts
+        if (!batchOk) {
+          await Promise.all(chunk.map(async (it) => {
+            if (!it.uz) {
+              const translated = await translateSingleText(it.term, sourceLang, targetLang);
+              if (translated) it.uz = translated;
+            }
+          }));
+        }
+
+        if (progressCb) {
+          progressCb(Math.round(((start + chunk.length) / missing.length) * 100));
+        }
+      }
+    }
+
+    async function processQuickOcrText() {
       const textarea = document.getElementById('ocrQuickTextarea');
       if (!textarea || !textarea.value.trim()) {
         showToast("Iltimos, lug'at matnini kiriting!", "warning");
         return;
       }
-      const words = parseOcrTextToWords(textarea.value);
+      const { sourceLang, targetLang, autoTranslate } = getSelectedOcrLangs();
+      saveOcrPrefs({ sourceLang, targetLang, autoTranslate });
+
+      const words = parseOcrTextToWords(textarea.value, sourceLang);
       if (!words || words.length === 0) {
         showToast("Kiritilgan matndan so'zlar topilmadi!", "warning");
         return;
       }
-      ocrDetectedWords = words;
-      document.getElementById('ocrStepCapture').style.display = 'none';
-      const reviewStep = document.getElementById('ocrStepReview');
-      if (reviewStep) {
-        reviewStep.style.display = 'flex';
-        renderOcrReviewList();
+
+      if (autoTranslate && words.some(w => !w.uz)) {
+        showToast("So'zlar tarjima qilinmoqda...", "info");
+        await batchTranslateOcrWords(words, sourceLang, targetLang);
       }
+
+      if (ocrAppendMode && ocrDetectedWords.length > 0) {
+        const seen = new Set(ocrDetectedWords.map(w => w.term.toLowerCase()));
+        words.forEach(w => { if (!seen.has(w.term.toLowerCase())) ocrDetectedWords.push(w); });
+      } else {
+        ocrDetectedWords = words;
+      }
+      ocrAppendMode = false;
+
+      showOcrStep('review');
+      const miniBadge = document.getElementById('ocrStatusMiniBadge');
+      if (miniBadge) {
+        miniBadge.textContent = `✅ ${ocrDetectedWords.length} ta so'z`;
+        miniBadge.style.background = 'rgba(16,185,129,0.2)';
+        miniBadge.style.color = '#10B981';
+      }
+      renderOcrReviewList();
       showToast(`📝 ${words.length} ta so'z ajratib olindi!`, "success");
     }
 
-    function parseOcrTextToWords(rawText) {
+    function parseOcrTextToWords(rawText, sourceLang = 'en') {
       if (!rawText) return [];
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const results = [];
       const seen = new Set();
+      const speechLang = OCR_SPEECH_LANG_MAP[sourceLang] || 'en-US';
 
-      lines.forEach(line => {
-        let clean = line.replace(/^\d+[\.\)\-\:\s]+/, '').trim();
-        if (!clean || clean.length < 2) return;
+      const isNoiseLine = (str) => {
+        if (!str || str.length < 2) return true;
+        if (/^[\d\W_]+$/.test(str)) return true;
+        if (/^(lektion|lesson|unit|page|seite|kapitel|chapter|mavzu|bet)\s*\d*$/i.test(str)) return true;
+        if (/^https?:\/\//i.test(str) || /@\w+/.test(str)) return true;
+        return false;
+      };
+
+      const cleanTermString = (t) => {
+        return (t || '')
+          .replace(/^[\d\.\)\(\[\]•\-\*\u2022]+\s*/, '')
+          .replace(/[\[\]\(\)]+/g, ' ')
+          .replace(/[^\p{L}\p{M}\s'\-ßäöüÄÖÜ]/gu, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+
+      lines.forEach(rawLine => {
+        let clean = rawLine
+          .replace(/^[\d]+[\.\)\-\:\s]+/, '')
+          .replace(/^[•\-\*\u2022\u25CF]+\s+/, '')
+          .trim();
+        if (isNoiseLine(clean)) return;
 
         let term = '';
         let uz = '';
 
-        if (clean.includes(' - ') || clean.includes(' – ') || clean.includes(' — ')) {
-          const parts = clean.split(/\s*[-–—]\s*/);
-          term = parts[0].trim();
-          uz = parts.slice(1).join(' - ').trim();
-        } else if (clean.includes(' : ')) {
-          const parts = clean.split(/\s*:\s*/);
-          term = parts[0].trim();
-          uz = parts.slice(1).join(' : ').trim();
-        } else if (clean.includes(' = ')) {
-          const parts = clean.split(/\s*=\s*/);
-          term = parts[0].trim();
-          uz = parts.slice(1).join(' = ').trim();
-        } else {
-          const m = clean.match(/^([a-zA-Z]{2,20})\s+[-:=]?\s*(.+)$/);
+        if (clean.includes('\t')) {
+          const parts = clean.split(/\t+/).map(s => s.trim()).filter(Boolean);
+          term = parts[0] || '';
+          uz = parts.slice(1).join(', ');
+        } else if (/\s+[-–—:=|]\s+/.test(clean) || /[-–—:=|]/.test(clean)) {
+          const m = clean.match(/^(.+?)\s*[-–—:=|]\s*(.+)$/);
           if (m) {
             term = m[1].trim();
             uz = m[2].trim();
+          }
+        } else if (/\s{2,}/.test(clean)) {
+          const cols = clean.split(/\s{2,}/).map(s => s.trim()).filter(Boolean);
+          if (cols.length >= 2) {
+            term = cols[0];
+            uz = cols.slice(1).join(', ');
           } else {
-            const wordsInLine = clean.match(/\b[a-zA-Z]{3,22}\b/g);
-            if (wordsInLine && wordsInLine.length <= 4) {
-              wordsInLine.forEach(w => {
-                const lowerW = w.toLowerCase();
-                if (typeof ENGLISH_STOP_WORDS !== 'undefined' && ENGLISH_STOP_WORDS.has(lowerW)) return;
-                const cleanWord = lowerW.replace(/[^a-zA-Z]/g, '');
-                if (cleanWord.length >= 3 && !seen.has(cleanWord)) {
-                  seen.add(cleanWord);
-                  const dict = typeof getDictionaryEntry === 'function' ? getDictionaryEntry(cleanWord) : null;
-                  results.push({
-                    term: cleanWord,
-                    pos: dict ? dict.pos : 'noun',
-                    ipa: dict ? dict.ipa : `/${cleanWord}/`,
-                    uz: (dict && dict.uz) ? dict.uz : (cleanWord.charAt(0).toUpperCase() + cleanWord.slice(1) + " (so'z)"),
-                    en: (dict && dict.en) ? dict.en : `Key vocabulary entry for ${cleanWord}.`,
-                    ex: (dict && dict.ex) ? dict.ex : `Example sentence using ${cleanWord}.`
-                  });
-                }
-              });
-              return;
-            }
+            term = clean;
+          }
+        } else {
+          // Single column line (could be single foreign word or short phrase like "sich orientieren", "ein Stundenplan")
+          const wordMatches = clean.match(/[\p{L}\p{M}'\-ßäöüÄÖÜ]+/gu) || [];
+          if (wordMatches.length >= 1 && wordMatches.length <= 4 && clean.length <= 42) {
+            term = clean;
+          } else if (wordMatches.length > 4) {
+            // Long OCR line or paragraph: extract key words
+            wordMatches.forEach(w => {
+              const lowerW = w.toLowerCase();
+              if (sourceLang === 'en' && typeof ENGLISH_STOP_WORDS !== 'undefined' && ENGLISH_STOP_WORDS.has(lowerW)) return;
+              const cw = cleanTermString(w);
+              const key = cw.toLowerCase();
+              if (cw.length >= 3 && !seen.has(key)) {
+                seen.add(key);
+                const dict = (sourceLang === 'en' || sourceLang === 'auto') && typeof getDictionaryEntry === 'function' ? getDictionaryEntry(key) : null;
+                results.push({
+                  term: cw,
+                  pos: dict ? dict.pos : 'word',
+                  ipa: dict ? dict.ipa : '',
+                  uz: (dict && dict.uz) ? dict.uz : '',
+                  en: (dict && dict.en) ? dict.en : '',
+                  ex: (dict && dict.ex) ? dict.ex : '',
+                  speechLang
+                });
+              }
+            });
+            return;
           }
         }
 
-        const cleanTerm = term.toLowerCase().replace(/[^a-zA-Z\s]/g, '').trim();
-        if (cleanTerm && cleanTerm.length >= 2 && !seen.has(cleanTerm)) {
-          seen.add(cleanTerm);
-          const dict = typeof getDictionaryEntry === 'function' ? getDictionaryEntry(cleanTerm) : null;
+        const finalTerm = cleanTermString(term);
+        const key = finalTerm.toLowerCase();
+        if (finalTerm && finalTerm.length >= 2 && !seen.has(key)) {
+          seen.add(key);
+          const dict = (sourceLang === 'en' || sourceLang === 'auto') && typeof getDictionaryEntry === 'function' ? getDictionaryEntry(key) : null;
+          const cleanedUz = (uz || '').replace(/^\d+[\.\)]\s*/, '').trim();
           results.push({
-            term: cleanTerm,
-            pos: dict ? dict.pos : 'noun',
-            ipa: dict ? dict.ipa : `/${cleanTerm}/`,
-            uz: uz || (dict ? dict.uz : (cleanTerm.charAt(0).toUpperCase() + cleanTerm.slice(1) + " (tarjimasi)")),
-            en: (dict && dict.en) ? dict.en : `Meaning and definition of ${cleanTerm}.`,
-            ex: (dict && dict.ex) ? dict.ex : `This is an authentic sentence with ${cleanTerm}.`
+            term: finalTerm,
+            pos: dict ? dict.pos : 'word',
+            ipa: dict ? dict.ipa : '',
+            uz: cleanedUz || (dict ? dict.uz : ''),
+            en: (dict && dict.en) ? dict.en : '',
+            ex: (dict && dict.ex) ? dict.ex : '',
+            speechLang
           });
         }
       });
 
       return results;
+    }
+
+    function playOcrRowAudio(idx) {
+      const item = ocrDetectedWords[idx];
+      if (!item || !item.term) return;
+      const { sourceLang } = getSelectedOcrLangs();
+      playSpeech(item.term, 0.9, item.speechLang || OCR_SPEECH_LANG_MAP[sourceLang] || 'en-US');
+    }
+
+    async function translateOcrRow(idx) {
+      const item = ocrDetectedWords[idx];
+      if (!item || !item.term) return;
+      const { sourceLang, targetLang } = getSelectedOcrLangs();
+      showToast(`"${item.term}" tarjima qilinmoqda...`, "info");
+      const translated = await translateSingleText(item.term, sourceLang, targetLang);
+      if (translated) {
+        item.uz = translated;
+        renderOcrReviewList();
+        showToast(`✨ ${item.term} → ${translated}`, "success");
+      } else {
+        showToast("Tarjima topilmadi (internetni tekshiring).", "error");
+      }
+    }
+
+    async function translateAllMissingOcrRows() {
+      const btn = document.getElementById('ocrRetranslateAllBtn');
+      const { sourceLang, targetLang } = getSelectedOcrLangs();
+      const missingCount = ocrDetectedWords.filter(w => w.term && !w.uz).length;
+      if (missingCount === 0) {
+        showToast("Barcha so'zlarning tarjimasi mavjud!", "info");
+        return;
+      }
+      if (btn) btn.disabled = true;
+      showToast(`${missingCount} ta so'z tarjima qilinmoqda...`, "info");
+      await batchTranslateOcrWords(ocrDetectedWords, sourceLang, targetLang);
+      if (btn) btn.disabled = false;
+      renderOcrReviewList();
+      showToast("✅ Tarjimalar to'ldirildi!", "success");
     }
 
     function renderOcrReviewList() {
@@ -17637,13 +18543,17 @@ async function submitModernRegister() {
       const confirmBadge = document.getElementById('ocrConfirmCountBadge');
       if (!container) return;
 
-      if (badge) badge.textContent = `${ocrDetectedWords.length} ta`;
-      if (confirmBadge) confirmBadge.textContent = `(${ocrDetectedWords.length} ta)`;
+      const { sourceLang, targetLang } = getSelectedOcrLangs();
+      const srcLabel = OCR_LANG_LABELS[sourceLang] || "So'z";
+      const tgtLabel = OCR_LANG_LABELS[targetLang] || "Tarjimasi";
+
+      if (badge) badge.textContent = `${ocrDetectedWords.length} ta so'z`;
+      if (confirmBadge) confirmBadge.textContent = `(${ocrDetectedWords.length})`;
 
       if (ocrDetectedWords.length === 0) {
         container.innerHTML = `
-          <div style="text-align:center;padding:30px 10px;color:var(--text-muted)">
-            Ro'yxat bo'sh. Qayta rasmga oling yoki qo'lda so'z qo'shing.
+          <div style="text-align:center;padding:24px 10px;color:var(--text-muted);font-size:12.5px">
+            Ro'yxat hozircha bo'sh. Pastdagi qatordan so'z yozib qo'shing yoki <b>+ Yana Rasm</b> tugmasi orqali rasmga oling.
           </div>
         `;
         return;
@@ -17651,24 +18561,25 @@ async function submitModernRegister() {
 
       let html = '';
       ocrDetectedWords.forEach((item, idx) => {
+        const needsTranslate = !item.uz || !item.uz.trim();
         html += `
-          <div class="ocr-word-review-card" style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:10px 12px;display:flex;align-items:center;gap:10px" data-idx="${idx}">
-            <div style="font-weight:800;color:var(--text-muted);font-size:12px;width:22px">${idx + 1}.</div>
-            <div style="flex:1;min-width:110px">
-              <input type="text" class="form-input ocr-term-input" value="${escapeHtml(item.term || '')}" onchange="updateOcrWordField(${idx}, 'term', this.value)" style="padding:6px 10px;font-weight:800;font-size:14px;width:100%" placeholder="Inglizcha so'z">
+          <div class="ocr-word-review-card" data-idx="${idx}">
+            <div style="font-weight:800;color:var(--text-muted);font-size:11px;min-width:16px;text-align:right;flex-shrink:0">${idx + 1}</div>
+            <div class="ocr-row-inputs">
+              <input type="text" class="ocr-word-term-input" value="${escapeHtml(item.term || '')}" onchange="updateOcrWordField(${idx}, 'term', this.value)" placeholder="${escapeHtml(srcLabel)}">
+              <input type="text" class="ocr-word-uz-input" value="${escapeHtml(item.uz || '')}" onchange="updateOcrWordField(${idx}, 'uz', this.value)" placeholder="${escapeHtml(tgtLabel)}">
             </div>
-            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);display:none;width:80px" class="hide-mobile">
-              ${escapeHtml(item.ipa || '')}
+            <div class="ocr-row-actions">
+              <button type="button" class="ocr-mini-icon-btn" onclick="playOcrRowAudio(${idx})" title="Talaffuzni eshitish">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+              </button>
+              <button type="button" class="ocr-mini-icon-btn" onclick="translateOcrRow(${idx})" title="Avto tarjima qilish" style="${needsTranslate ? 'border-color:var(--primary);color:var(--primary)' : ''}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+              </button>
+              <button type="button" class="ocr-mini-icon-btn danger" onclick="deleteOcrWordRow(${idx})" title="O'chirish">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
             </div>
-            <div style="flex:1.4;min-width:130px">
-              <input type="text" class="form-input ocr-uz-input" value="${escapeHtml(item.uz || '')}" onchange="updateOcrWordField(${idx}, 'uz', this.value)" style="padding:6px 10px;font-size:13px;width:100%" placeholder="O'zbekcha ma'nosi">
-            </div>
-            <button class="fc-audio-btn" style="width:34px;height:34px;font-size:14px;margin:0;flex-shrink:0" onclick="playSpeech('${escapeHtml(item.term || '')}')" title="Ovoz chiqarish">
-              🔊
-            </button>
-            <button class="icon-action-btn" style="width:34px;height:34px;color:#EF4444;border-color:rgba(239,68,68,0.3);flex-shrink:0" onclick="deleteOcrWordRow(${idx})" title="O'chirish">
-              🗑️
-            </button>
           </div>
         `;
       });
@@ -17676,33 +18587,81 @@ async function submitModernRegister() {
       container.innerHTML = html;
     }
 
-    function updateOcrWordField(idx, field, val) {
+    async function updateOcrWordField(idx, field, val) {
       if (!ocrDetectedWords[idx]) return;
-      ocrDetectedWords[idx][field] = val.trim();
-      if (field === 'term') {
-        const dict = typeof getDictionaryEntry === 'function' ? getDictionaryEntry(val.trim()) : null;
+      const trimmed = val.trim();
+      ocrDetectedWords[idx][field] = trimmed;
+      if (field === 'term' && trimmed) {
+        const { sourceLang, targetLang, autoTranslate } = getSelectedOcrLangs();
+        const dict = (sourceLang === 'en' || sourceLang === 'auto') && typeof getDictionaryEntry === 'function' ? getDictionaryEntry(trimmed.toLowerCase()) : null;
         if (dict) {
           ocrDetectedWords[idx].ipa = dict.ipa;
-          if (!ocrDetectedWords[idx].uz || ocrDetectedWords[idx].uz.endsWith("(so'z)")) {
-            ocrDetectedWords[idx].uz = dict.uz;
-          }
+          if (!ocrDetectedWords[idx].uz) ocrDetectedWords[idx].uz = dict.uz;
           renderOcrReviewList();
+        } else if (autoTranslate && !ocrDetectedWords[idx].uz) {
+          const translated = await translateSingleText(trimmed, sourceLang, targetLang);
+          if (translated) {
+            ocrDetectedWords[idx].uz = translated;
+            renderOcrReviewList();
+          }
         }
       }
     }
 
-    function addOcrEmptyWordRow() {
+    function handleOcrInlineTermKey(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const uzInp = document.getElementById('ocrNewUzInput');
+        if (uzInp) uzInp.focus();
+      }
+    }
+
+    function handleOcrInlineUzKey(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addInlineOcrWord();
+      }
+    }
+
+    async function addInlineOcrWord() {
+      const termInp = document.getElementById('ocrNewTermInput');
+      const uzInp = document.getElementById('ocrNewUzInput');
+      const term = termInp ? termInp.value.trim() : '';
+      let uz = uzInp ? uzInp.value.trim() : '';
+
+      if (!term) {
+        showToast("Avval so'zni kiriting!", "warning");
+        if (termInp) termInp.focus();
+        return;
+      }
+
+      const { sourceLang, targetLang, autoTranslate } = getSelectedOcrLangs();
+      const speechLang = OCR_SPEECH_LANG_MAP[sourceLang] || 'en-US';
+      const dict = (sourceLang === 'en' || sourceLang === 'auto') && typeof getDictionaryEntry === 'function' ? getDictionaryEntry(term.toLowerCase()) : null;
+
+      if (!uz && dict && dict.uz) {
+        uz = dict.uz;
+      } else if (!uz && autoTranslate) {
+        uz = await translateSingleText(term, sourceLang, targetLang);
+      }
+
       ocrDetectedWords.push({
-        term: '',
-        pos: 'noun',
-        ipa: '',
-        uz: '',
-        en: '',
-        ex: ''
+        term,
+        pos: dict ? dict.pos : 'word',
+        ipa: dict ? dict.ipa : '',
+        uz: uz || term,
+        en: dict ? dict.en : '',
+        ex: dict ? dict.ex : '',
+        speechLang
       });
+
+      if (termInp) termInp.value = '';
+      if (uzInp) uzInp.value = '';
       renderOcrReviewList();
+
       const container = document.getElementById('ocrWordsContainer');
       if (container) container.scrollTop = container.scrollHeight;
+      if (termInp) termInp.focus();
     }
 
     function deleteOcrWordRow(idx) {
@@ -17710,39 +18669,47 @@ async function submitModernRegister() {
       renderOcrReviewList();
     }
 
-    async function confirmOcrAndGenerateFlashcards() {
-      if (!ocrDetectedWords || ocrDetectedWords.length === 0) {
-        showToast("Hech qanday so'z topilmadi!", "warning");
-        return;
+    async function confirmOcrAndGenerateFlashcards(startStudyAfterSave = true) {
+      // If user left an unsaved word in the bottom quick-add row, include it automatically!
+      const pendingTerm = (document.getElementById('ocrNewTermInput')?.value || '').trim();
+      const pendingUz = (document.getElementById('ocrNewUzInput')?.value || '').trim();
+      if (pendingTerm) {
+        await addInlineOcrWord();
       }
 
-      const validWords = ocrDetectedWords.filter(w => w.term && w.term.trim().length >= 1);
+      const validWords = (ocrDetectedWords || []).filter(w => w.term && w.term.trim().length >= 1);
       if (validWords.length === 0) {
-        showToast("Iltimos, kamida bitta to'g'ri so'z qoldiring!", "warning");
+        showToast("Iltimos, kamida bitta so'z kiriting!", "warning");
         return;
       }
 
       const unitNameInput = document.getElementById('ocrTargetUnitName');
-      const baseTitle = (unitNameInput && unitNameInput.value.trim()) ? unitNameInput.value.trim() : "Lug'at Daftari";
+      const baseTitle = (unitNameInput && unitNameInput.value.trim()) ? unitNameInput.value.trim() : "Shaxsiy Mavzu";
+      const { sourceLang, targetLang } = getSelectedOcrLangs();
+      const speechLang = OCR_SPEECH_LANG_MAP[sourceLang] || 'en-US';
 
       const WORDS_PER_UNIT = 20;
-      const totalUnits = Math.ceil(validWords.length / WORDS_PER_UNIT);
-      const customBookId = "book_ocr_" + Date.now();
+      const totalUnits = Math.max(1, Math.ceil(validWords.length / WORDS_PER_UNIT));
+      const customBookId = editingCustomDeckId || ("book_ocr_" + Date.now());
+      const srcLabel = OCR_LANG_LABELS[sourceLang] || 'Xorijiy';
+      const tgtLabel = OCR_LANG_LABELS[targetLang] || "O'zbekcha";
 
       const formattedWords = validWords.map((w, idx) => {
         const unitNum = Math.floor(idx / WORDS_PER_UNIT) + 1;
-        const dict = typeof getDictionaryEntry === 'function' ? getDictionaryEntry(w.term.toLowerCase()) : null;
+        const cleanTerm = w.term.trim();
+        const dict = (sourceLang === 'en' || sourceLang === 'auto') && typeof getDictionaryEntry === 'function' ? getDictionaryEntry(cleanTerm.toLowerCase()) : null;
         return {
-          id: `ocr_${Date.now()}_${idx + 1}`,
-          term: w.term.toLowerCase().trim(),
-          pos: w.pos || (dict ? dict.pos : 'noun'),
-          ipa: w.ipa || (dict ? dict.ipa : `/${w.term.trim()}/`),
-          uz: w.uz || (dict ? dict.uz : (w.term.trim() + " (so'z)")),
-          en: w.en || (dict ? dict.en : `Authentic definition for ${w.term.trim()}`),
-          ex: w.ex || (dict ? dict.ex : `Example sentence with ${w.term.trim()}.`),
+          id: w.id || `ocr_${Date.now()}_${idx + 1}`,
+          term: cleanTerm,
+          pos: w.pos || (dict ? dict.pos : 'word'),
+          ipa: w.ipa || (dict ? dict.ipa : ''),
+          uz: (w.uz && w.uz.trim()) || (dict ? dict.uz : cleanTerm),
+          en: w.en || (dict ? dict.en : `${srcLabel} → ${tgtLabel} shaxsiy lug'at so'zi`),
+          ex: w.ex || (dict ? dict.ex : ''),
           book: customBookId,
           unit: unitNum,
-          imageUrl: ocrSelectedImageSrc || null
+          speechLang,
+          imageUrl: w.imageUrl || ocrSelectedImageSrc || null
         };
       });
 
@@ -17759,51 +18726,71 @@ async function submitModernRegister() {
         cx.fillRect(0, 0, 400, 560);
         cx.fillStyle = 'rgba(255,255,255,0.12)';
         cx.fillRect(20, 20, 360, 520);
-        cx.font = 'bold 36px "Plus Jakarta Sans", sans-serif';
+        cx.font = 'bold 30px "Plus Jakarta Sans", sans-serif';
         cx.fillStyle = '#FFFFFF';
         cx.textAlign = 'center';
-        cx.fillText("📸 SKANER", 200, 220);
-        cx.font = '22px "Plus Jakarta Sans", sans-serif';
-        cx.fillText(baseTitle.length > 22 ? baseTitle.slice(0, 22) + "..." : baseTitle, 200, 280);
+        cx.fillText(`${srcLabel} → ${tgtLabel}`, 200, 220);
+        cx.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
+        cx.fillText(baseTitle.length > 22 ? baseTitle.slice(0, 22) + "..." : baseTitle, 200, 275);
         cx.font = '16px "Plus Jakarta Sans", sans-serif';
-        cx.fillStyle = 'rgba(255,255,255,0.85)';
+        cx.fillStyle = 'rgba(255,255,255,0.88)';
         cx.fillText(`${formattedWords.length} ta So'z • ${totalUnits} ta Unit`, 200, 330);
         proceduralCover = cv.toDataURL('image/jpeg', 0.85);
       } catch (e) {
         proceduralCover = "./book_covers/book1.jpg";
       }
 
-      const newDeck = {
+      if (!appState.customDecks) appState.customDecks = [];
+      const existingIdx = editingCustomDeckId
+        ? appState.customDecks.findIndex(d => String(d.id) === String(editingCustomDeckId))
+        : -1;
+
+      const deckPayload = {
         id: customBookId,
         title: baseTitle,
-        createdAt: new Date().toLocaleDateString(),
+        createdAt: existingIdx >= 0 ? (appState.customDecks[existingIdx].createdAt || new Date().toLocaleDateString()) : new Date().toLocaleDateString(),
         words: formattedWords,
         unitsCount: totalUnits,
-        coverImage: ocrSelectedImageSrc || proceduralCover,
-        info: `${baseTitle} — Skanerlangan ${totalUnits} ta Unit (${formattedWords.length} ta so'z)`
+        isOcrDeck: true,
+        preserveExactWords: true,
+        sourceLang,
+        targetLang,
+        speechLang,
+        coverImage: ocrSelectedImageSrc || (existingIdx >= 0 ? appState.customDecks[existingIdx].coverImage : null) || proceduralCover,
+        info: `${baseTitle} (${srcLabel} → ${tgtLabel}) — ${formattedWords.length} ta so'z`
       };
 
-      if (!appState.customDecks) appState.customDecks = [];
-      appState.customDecks.push(newDeck);
+      if (existingIdx >= 0) {
+        appState.customDecks[existingIdx] = deckPayload;
+      } else {
+        appState.customDecks.push(deckPayload);
+      }
 
       if (!appState.enabledBooks) appState.enabledBooks = [1, 2, 3, 4, 5, 6];
-      if (!appState.enabledBooks.includes(customBookId)) {
+      if (!appState.enabledBooks.some(id => String(id) === String(customBookId))) {
         appState.enabledBooks.push(customBookId);
       }
 
-      // Add words to CORE_WORDS_DB
+      UNIT_TOPICS[customBookId] = Array.from({ length: totalUnits }, (_, i) => `Unit ${i + 1}: ${baseTitle}`);
+      if (!appState.customTopics) appState.customTopics = {};
+      appState.customTopics[customBookId] = UNIT_TOPICS[customBookId];
+
+      // Replace words in CORE_WORDS_DB cleanly
+      CORE_WORDS_DB = CORE_WORDS_DB.filter(x => String(x.book) !== String(customBookId));
       formattedWords.forEach(w => {
         CORE_WORDS_DB.push(w);
-        const p = getWordProgress(w.id);
-        p.status = 'NEW';
-        p.repetitions = 0;
-        p.interval = 1;
-        p.easeFactor = 2.5;
+        if (!appState.progress[w.id]) {
+          const p = getWordProgress(w.id);
+          p.status = 'NEW';
+          p.repetitions = 0;
+          p.interval = 1;
+          p.easeFactor = 2.5;
+        }
       });
 
-      // Switch active book and unit to this new deck
       appState.activeBook = customBookId;
       appState.activeUnit = 1;
+      editingCustomDeckId = null;
 
       saveState();
       try {
@@ -17817,11 +18804,16 @@ async function submitModernRegister() {
       if (typeof AudioSFX !== 'undefined') AudioSFX.play('fanfare');
       triggerConfetti();
 
-      showToast(`🎉 Qoyilmaqom! ${formattedWords.length} ta so'z ${totalUnits} ta Unitga bo'linib, Flashcardlarga qo'shildi!`, "success");
+      showToast(`🎉 "${baseTitle}" saqlandi! (${formattedWords.length} ta so'z)`, "success");
 
-      switchView('study');
-      loadStudyDeck();
       renderDashboardView();
+      if (document.getElementById('customBooksContainer')) renderBooksManagerList(customBookId);
+
+      if (startStudyAfterSave) {
+        switchView('study');
+      } else {
+        switchView('curriculum');
+      }
     }
 
     /* ==========================================================================

@@ -6,13 +6,16 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.KeyEvent;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -30,6 +33,15 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
@@ -77,6 +89,8 @@ public class MainActivity extends AppCompatActivity {
         settings.setUseWideViewPort(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setUserAgentString(settings.getUserAgentString() + " EssentialVocabApp/1.0");
+
+        webView.addJavascriptInterface(new NativeOcrBridge(), "AndroidNativeOCR");
 
         swipeRefresh.setOnRefreshListener(() -> webView.reload());
 
@@ -130,6 +144,15 @@ public class MainActivity extends AppCompatActivity {
                             getApplicationContext().getPackageName() + ".provider",
                             photoFile);
                     takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoURI);
+                    takePictureIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                }
+
+                boolean wantsCapture = (fileChooserParams != null && fileChooserParams.isCaptureEnabled());
+                if (wantsCapture && photoFile != null && takePictureIntent.resolveActivity(getPackageManager()) != null) {
+                    try {
+                        startActivityForResult(takePictureIntent, FILE_CHOOSER_REQUEST_CODE);
+                        return true;
+                    } catch (Exception ignored) {}
                 }
 
                 Intent contentSelectionIntent = new Intent(Intent.ACTION_GET_CONTENT);
@@ -204,5 +227,81 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    private class NativeOcrBridge {
+        @JavascriptInterface
+        public void recognizeImage(final String callbackId, final String dataUrl) {
+            new Thread(() -> {
+                try {
+                    String base64Part = dataUrl;
+                    if (base64Part != null && base64Part.contains(",")) {
+                        base64Part = base64Part.substring(base64Part.indexOf(",") + 1);
+                    }
+                    if (base64Part == null || base64Part.isEmpty()) {
+                        dispatchOcrCallback(callbackId, false, "", null, "Empty image");
+                        return;
+                    }
+                    byte[] decoded = Base64.decode(base64Part, Base64.DEFAULT);
+                    Bitmap bitmap = BitmapFactory.decodeByteArray(decoded, 0, decoded.length);
+                    if (bitmap == null) {
+                        dispatchOcrCallback(callbackId, false, "", null, "Bitmap decode failed");
+                        return;
+                    }
+                    InputImage image = InputImage.fromBitmap(bitmap, 0);
+                    TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+                    recognizer.process(image)
+                            .addOnSuccessListener(visionText -> {
+                                try {
+                                    JSONArray linesArr = new JSONArray();
+                                    for (Text.TextBlock block : visionText.getTextBlocks()) {
+                                        for (Text.Line line : block.getLines()) {
+                                            JSONObject obj = new JSONObject();
+                                            obj.put("text", line.getText());
+                                            android.graphics.Rect box = line.getBoundingBox();
+                                            if (box != null) {
+                                                obj.put("left", box.left);
+                                                obj.put("top", box.top);
+                                                obj.put("right", box.right);
+                                                obj.put("bottom", box.bottom);
+                                            }
+                                            linesArr.put(obj);
+                                        }
+                                    }
+                                    dispatchOcrCallback(callbackId, true, visionText.getText(), linesArr, null);
+                                } catch (Exception ex) {
+                                    dispatchOcrCallback(callbackId, true, visionText.getText(), null, null);
+                                } finally {
+                                    recognizer.close();
+                                    if (!bitmap.isRecycled()) bitmap.recycle();
+                                }
+                            })
+                            .addOnFailureListener(e -> {
+                                recognizer.close();
+                                if (!bitmap.isRecycled()) bitmap.recycle();
+                                dispatchOcrCallback(callbackId, false, "", null, e.getMessage());
+                            });
+                } catch (Exception e) {
+                    dispatchOcrCallback(callbackId, false, "", null, e.getMessage());
+                }
+            }).start();
+        }
+    }
+
+    private void dispatchOcrCallback(String callbackId, boolean success, String fullText, JSONArray linesArr, String error) {
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("success", success);
+            payload.put("text", fullText != null ? fullText : "");
+            if (linesArr != null) {
+                payload.put("lines", linesArr);
+            }
+            if (error != null) {
+                payload.put("error", error);
+            }
+            final String jsCall = "if(window.__onAndroidOcrResult){window.__onAndroidOcrResult("
+                    + JSONObject.quote(callbackId) + "," + payload.toString() + ");}";
+            webView.post(() -> webView.evaluateJavascript(jsCall, null));
+        } catch (Exception ignored) {}
     }
 }
