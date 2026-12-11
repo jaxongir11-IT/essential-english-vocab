@@ -1,9 +1,9 @@
 {
-  "version": "1.0.10",
-  "versionCode": 11,
+  "version": "1.0.11",
+  "versionCode": 12,
   "minNativeVersionCode": 10,
-  "updatedAt": "2026-12-11T14:00:00Z",
+  "updatedAt": "2026-12-11T14:10:00Z",
   "bundleUrl": "https://jaxongir11-it.github.io/essential-english-vocab/index.html",
   "apkUrl": "https://github.com/jaxongir11-IT/essential-english-vocab/releases/latest/download/EssentialEnglishVocab.apk",
-  "notes": "Yuqori panel paddingi tekislandi va tema tugmalari dizayni yaxshilandi"
+  "notes": "Rasm Skaner tugmasi harakati to'xtatildi, tema doiralari va header paddingi tekislandi"
 }

@@ -48,15 +48,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.10
-          name: "Essential English Vocab Pro v1.0.10 (Header Uniform Padding, Tema Tugmalari Fix & OTA Auto-Update)"
+          tag_name: v1.0.11
+          name: "Essential English Vocab Pro v1.0.11 (Rasm Skaner Tugmasi Sokinchaligi, Tema Doiralari & Header Padding Fix)"
           body: |
-            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.10)
+            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.11)
 
-            - 🎨 **Tema Doira Tugmalari & Yuqori Panel:** Desktop va planshetlarda yuqori panel o'ng-chap paddingi tenglashtirildi, tema doira tugmalaridagi qirqilish va ichki kvadrat nuqsoni tuzatildi.
-            - 🔄 **Avtomatik OTA & PWA Yangilanish + Akkaunt Saqlanishi:** Ilova yangilanganda foydalanuvchi hisobi va so'zlar to'liq saqlanadi.
+            - 🛑 **Rasm Skaner Tugmasi Harakatsiz:** Pulsatsiya animatsiyasi olib tashlandi.
+            - 🎨 **Tema Doira Tugmalari & Teng Padding:** Doiralar ichidagi kvadrat soya bartaraf etildi va yuqori panel o'ng-chap masofasi tekislandi.
 
-            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.10/EssentialEnglishVocab.apk)
+            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.11/EssentialEnglishVocab.apk)
           draft: false
           prerelease: false
           files: dist-apk/EssentialEnglishVocab.apk
