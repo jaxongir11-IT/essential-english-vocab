@@ -1,4 +1,4 @@
-const CACHE_NAME = 'essential-vocab-v1.0.11';
+const CACHE_NAME = 'essential-vocab-v1.0.12';
 const STATIC_ASSETS = [
   './',
   './index.html',
