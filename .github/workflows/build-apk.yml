@@ -48,17 +48,17 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.7
-          name: "Essential English Vocab Pro v1.0.7 (AI Rasm & Daftar Skaneri, Avto-Tarjima, Ko'p Tilli Shaxsiy Mavzular)"
+          tag_name: v1.0.8
+          name: "Essential English Vocab Pro v1.0.8 (Mobil Navbar & Sozlamalar Fix, Majburiy Ro'yxatdan O'tish, 7 Kunlik Auto-Tozalash)"
           body: |
-            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.7)
+            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.8)
 
-            - 📸 **Rasmdan So'zlar Olish (Native ML Kit OCR + AI):** Kitob yoki lug'at daftaringizni kamerada suratga oling — tizim so'zlarni avtomatik ajratib, O'zbek tiliga tarjima qilib beradi!
-            - 🌍 **Ko'p Tilli Qo'llab-Quvvatlash:** Inglizcha, Nemischa, Ruscha, Turkcha, Fransuzcha va boshqa tillardagi shaxsiy mavzularni yaratish, tahrirlash va o'z aksentida talaffuzini tinglash (`🔊`).
-            - ✏️ **Qulay Inline Mavzu Muharriri:** Olingan so'z va tarjimalarni tezkor tekshirish, tuzatish, qo'lda so'z qo'shish va bir nechta sahifani ketma-ket skanerlash.
-            - 🚀 **100% Offline Resurslar & Responsive UI:** Barcha darslar telefon xotirasida (`file:///android_asset/`), tez va barqaror ishlaydi.
+            - 📱 **Mobil Navbar & Sozlamalar Modali Tuzatildi:** 360px–430px ekranlarda yuqori panel (profil pill, theme SVG ikonkasi) va Sozlamalar modali to'liq moslashtirildi.
+            - 🔐 **Shaxsiy Ro'yxatdan O'tish & Avto-Kirish:** Ilovani birinchi marta o'rnatganda Ro'yxatdan o'tish sahifasi chiqadi, keyingi kirishlarda esa faqat o'z hisobingiz ochiladi.
+            - ⏳ **7 Kunlik Nofaollik Himoyasi & Cloud Backend:** 7 kun kirmagan akkauntlar serverdan avtomatik o'chiriladi.
+            - 🚀 **Full Backend Sinxronizatsiya:** Barcha akkauntlar va o'quv jarayoni server bilan bog'langan.
 
-            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.7/EssentialEnglishVocab.apk)
+            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.8/EssentialEnglishVocab.apk)
           draft: false
           prerelease: false
           files: dist-apk/EssentialEnglishVocab.apk

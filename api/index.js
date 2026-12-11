@@ -1,408 +1,529 @@
+const os = require('os');
 const fs = require('fs');
 const path = require('path');
-const url = require('url');
+const { URL } = require('url');
+const storage = require('./_storage');
 
-const LOCAL_USERS_DIR = path.join(__dirname, '..', 'data', 'users');
-const TMP_USERS_DIR = path.join('/tmp', 'data', 'users');
-
-function getUsersDir() {
-  if (fs.existsSync(LOCAL_USERS_DIR)) {
-    try {
-      fs.accessSync(LOCAL_USERS_DIR, fs.constants.W_OK);
-      return LOCAL_USERS_DIR;
-    } catch (e) {}
-  }
-  if (!fs.existsSync(TMP_USERS_DIR)) {
-    try {
-      fs.mkdirSync(TMP_USERS_DIR, { recursive: true });
-      if (fs.existsSync(LOCAL_USERS_DIR)) {
-        const files = fs.readdirSync(LOCAL_USERS_DIR);
-        for (const f of files) {
-          try {
-            fs.copyFileSync(path.join(LOCAL_USERS_DIR, f), path.join(TMP_USERS_DIR, f));
-          } catch (e) {}
-        }
-      }
-    } catch (e) {}
-  }
-  return TMP_USERS_DIR;
+function setCorsHeaders(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 }
 
-function readJsonBody(req) {
+function sendJson(res, statusCode, payload, extraHeaders = {}) {
+  setCorsHeaders(res);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    ...extraHeaders
+  });
+  res.end(JSON.stringify(payload));
+}
+
+function readJsonBody(req, maxBytes = 8 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
-    let body = '';
+    if (req.body && typeof req.body === 'object') {
+      resolve(req.body);
+      return;
+    }
+    let size = 0;
+    const chunks = [];
     req.on('data', chunk => {
-      body += chunk;
-      if (body.length > 50 * 1024 * 1024) req.destroy();
+      size += chunk.length;
+      if (size > maxBytes) {
+        reject(new Error('Payload too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
     });
     req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8').trim();
+      if (!raw) {
+        resolve({});
+        return;
+      }
       try {
-        resolve(body ? JSON.parse(body) : {});
-      } catch (e) {
-        reject(e);
+        resolve(JSON.parse(raw));
+      } catch (err) {
+        reject(new Error('Invalid JSON body'));
       }
     });
     req.on('error', reject);
   });
 }
 
-module.exports = async (req, res) => {
-  const USERS_DIR = getUsersDir();
-  const parsedUrl = url.parse(req.url, true);
-  const pathname = parsedUrl.pathname || '';
-  const rawUrl = req.url || '';
+function getNetworkAddress() {
+  try {
+    const ifaces = os.networkInterfaces();
+    for (const entries of Object.values(ifaces)) {
+      if (!Array.isArray(entries)) continue;
+      for (const info of entries) {
+        if (info && info.family === 'IPv4' && !info.internal) {
+          return info.address;
+        }
+      }
+    }
+  } catch (_) {}
+  return '127.0.0.1';
+}
 
-  const isRoute = (route) => pathname === route || rawUrl.includes(route.replace('/api/', ''));
+function verifyPasswordCandidate(pin, userRecord) {
+  if (storage.verifyPin(pin, userRecord)) return true;
+  const legacyStatePin = userRecord && userRecord.state && userRecord.state.user && userRecord.state.user.pin;
+  if (legacyStatePin !== undefined && legacyStatePin !== null && String(legacyStatePin) !== '') {
+    return String(legacyStatePin) === String(pin || '');
+  }
+  return false;
+}
 
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', '*');
-
+async function handleApiRequest(req, res) {
+  setCorsHeaders(res);
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
     res.end();
-    return;
+    return true;
   }
 
-  // 1. /api/accounts
-  if (isRoute('/api/accounts') && req.method === 'GET') {
-    try {
-      const files = fs.existsSync(USERS_DIR) ? fs.readdirSync(USERS_DIR).filter(f => f.endsWith('.json')) : [];
-      const list = [];
-      for (const file of files) {
-        try {
-          const raw = fs.readFileSync(path.join(USERS_DIR, file), 'utf8');
-          const u = JSON.parse(raw);
-          const isMasterAdmin = (u.id === 'user_1794837994948' || String(u.username || '').toLowerCase() === 'jaxongirsanginov' || String(u.username || '').toLowerCase() === 'admin');
-          const role = isMasterAdmin ? 'admin' : 'student';
-          list.push({
-            id: u.id,
-            name: u.name,
-            username: u.username,
-            role: role,
-            isAdmin: role === 'admin',
-            avatar: u.avatar || "👑",
-            pin: u.pin || "",
-            hasPin: Boolean(u.pin),
-            securityQuestion: u.securityQuestion || (u.state && u.state.user && u.state.user.securityQuestion) || "Yoshingiz nechida?",
-            dailyGoal: u.dailyGoal || 20,
-            level: (u.state && u.state.user && u.state.user.level) || 1,
-            xp: (u.state && u.state.user && u.state.user.xp) || 0,
-            streak: (u.state && u.state.streak) || 1,
-            wordsCount: (u.state && u.state.progress && Object.keys(u.state.progress).length) || 0,
-            customDecksCount: (u.state && u.state.customDecks && u.state.customDecks.length) || 0,
-            createdAt: u.createdAt || new Date().toISOString(),
-            lastActive: u.lastActive || u.createdAt || new Date().toISOString()
-          });
-        } catch (e) {}
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, accounts: list }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
-    }
-    return;
+  const host = req.headers.host || 'localhost';
+  const proto = req.headers['x-forwarded-proto'] || 'http';
+  const rawUrl = req.headers['x-matched-path'] || req.url || '/';
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(rawUrl, `${proto}://${host}`);
+  } catch (_) {
+    parsedUrl = new URL('/', 'http://localhost');
   }
 
-  // 2. /api/auth/security-question
-  if (isRoute('/api/auth/security-question') && req.method === 'GET') {
-    try {
-      const qUser = String(parsedUrl.query && parsedUrl.query.user || '').trim().toLowerCase();
-      const files = fs.existsSync(USERS_DIR) ? fs.readdirSync(USERS_DIR).filter(f => f.endsWith('.json')) : [];
-      let targetUser = null;
-      for (const file of files) {
-        try {
-          const raw = fs.readFileSync(path.join(USERS_DIR, file), 'utf8');
-          const u = JSON.parse(raw);
-          const uLogin = String(u.username || '').toLowerCase();
-          const uId = String(u.id || '').toLowerCase();
-          if (qUser === uLogin || qUser === uId || !qUser || qUser === 'admin') {
-            targetUser = u;
-            break;
-          }
-        } catch (e) {}
-      }
-      const question = (targetUser && (targetUser.securityQuestion || (targetUser.state && targetUser.state.user && targetUser.state.user.securityQuestion))) || "Yoshingiz nechida? (Necha yoshsiz?)";
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ 
-        success: true, 
-        username: (targetUser && targetUser.username) || 'jaxongirsanginov',
-        name: (targetUser && targetUser.name) || 'Jaxongir Sanginov',
-        securityQuestion: question
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
-    }
-    return;
-  }
+  let pathname = parsedUrl.pathname || '/';
+  if (pathname.startsWith('/api/api/')) pathname = pathname.slice(4);
 
-  // 3. /api/account (GET)
-  if (isRoute('/api/account') && !isRoute('/api/account/save') && !isRoute('/api/account/delete') && !isRoute('/api/account/update-role') && !isRoute('/api/account/reset-pin') && req.method === 'GET') {
-    const userId = (parsedUrl.query.id || '').trim();
-    const filePath = path.join(USERS_DIR, `${userId}.json`);
-    if (userId && fs.existsSync(filePath)) {
-      try {
-        const raw = fs.readFileSync(filePath, 'utf8');
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(raw);
-        return;
-      } catch (e) {}
-    }
-    res.writeHead(404, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Account not found' }));
-    return;
-  }
-
-  // 4. /api/account/save (POST)
-  if (isRoute('/api/account/save') && req.method === 'POST') {
-    try {
-      const data = await readJsonBody(req);
-      if (!data || !data.id) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'User id is required' }));
-        return;
-      }
-      const filePath = path.join(USERS_DIR, `${data.id}.json`);
-      data.lastActive = new Date().toISOString();
-      const isMasterAdmin = (data.id === 'user_1794837994948' || String(data.username || '').toLowerCase() === 'jaxongirsanginov' || String(data.username || '').toLowerCase() === 'admin');
-      data.role = isMasterAdmin ? 'admin' : 'student';
-      if (data.state && data.state.user) {
-        data.state.user.role = data.role;
-      }
-      fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true, id: data.id }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
-    }
-    return;
-  }
-
-  // 5. /api/account/delete (POST)
-  if (isRoute('/api/account/delete') && req.method === 'POST') {
-    try {
-      const data = await readJsonBody(req);
-      const filePath = path.join(USERS_DIR, `${data.id}.json`);
-      if (data.id && fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: true }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
-    }
-    return;
-  }
-
-  // 6. /api/auth/login (POST)
-  if (isRoute('/api/auth/login') && req.method === 'POST') {
-    try {
-      const data = await readJsonBody(req);
-      const query = String(data.usernameOrName || '').trim().toLowerCase();
-      const pin = String(data.pin || '').trim();
-
-      if (!query) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: "Foydalanuvchi nomi yoki loginingizni kiriting" }));
-        return;
-      }
-
-      const files = fs.existsSync(USERS_DIR) ? fs.readdirSync(USERS_DIR).filter(f => f.endsWith('.json')) : [];
-      let foundUser = null;
-
-      for (const file of files) {
-        try {
-          const raw = fs.readFileSync(path.join(USERS_DIR, file), 'utf8');
-          const u = JSON.parse(raw);
-          const uLogin = String(u.username || '').toLowerCase();
-          const uName = String(u.name || '').toLowerCase();
-          const uId = String(u.id || '').toLowerCase();
-
-          if (query === uLogin || query === uName || query === uId || query === ('@' + uLogin)) {
-            foundUser = u;
-            break;
-          }
-        } catch (e) {}
-      }
-
-      if (!foundUser) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: "Bunday foydalanuvchi topilmadi. Login yoki ismni tekshiring!" }));
-        return;
-      }
-
-      const isUserAdmin = foundUser.role === 'admin' || foundUser.id === 'user_1794837994948';
-      const userPin = String(foundUser.pin || '').trim();
-
-      if (userPin) {
-        const isValidPin = (pin === userPin) || (isUserAdmin && (pin === '2011' || pin === userPin));
-        if (!isValidPin) {
-          res.writeHead(401, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: "Parol (PIN kod) noto'g'ri kiritildi!", hasPin: true }));
-          return;
-        }
-      }
-
-      foundUser.lastActive = new Date().toISOString();
-      const filePath = path.join(USERS_DIR, `${foundUser.id}.json`);
-      fs.writeFileSync(filePath, JSON.stringify(foundUser, null, 2), 'utf8');
-
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
+  try {
+    // 1. GET /api/accounts (auto-purges 7-day inactive users)
+    if (pathname === '/api/accounts' && req.method === 'GET') {
+      const users = await storage.listUsers(true);
+      return sendJson(res, 200, {
         success: true,
-        user: {
-          id: foundUser.id,
-          name: foundUser.name,
-          username: foundUser.username,
-          role: foundUser.role,
-          isAdmin: isUserAdmin,
-          avatar: foundUser.avatar || '👑'
-        }
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
+        accounts: users.map(storage.toPublicSummary),
+        inactivityDays: storage.INACTIVITY_DAYS,
+        storage: storage.getStorageModeInfo()
+      });
     }
-    return;
-  }
 
-  // 7. /api/auth/reset-pin (POST)
-  if (isRoute('/api/auth/reset-pin') && req.method === 'POST') {
-    try {
-      const data = await readJsonBody(req);
-      const query = String(data.usernameOrName || '').trim().toLowerCase();
-      const recoveryKey = String(data.recoveryKey || '').trim().toLowerCase();
-      const newPin = String(data.newPin || '').trim();
+    // 2. GET /api/account?id=...
+    if (pathname === '/api/account' && req.method === 'GET') {
+      const id = parsedUrl.searchParams.get('id') || '';
+      if (!id) return sendJson(res, 400, { success: false, error: 'Missing id' });
 
-      const files = fs.existsSync(USERS_DIR) ? fs.readdirSync(USERS_DIR).filter(f => f.endsWith('.json')) : [];
-      let targetUser = null;
-      let targetFile = null;
+      const status = await storage.getUserStatus(id);
+      if (status.expired) {
+        return sendJson(res, 410, {
+          success: false,
+          expired: true,
+          error: "Akkauntingizga 7 kun davomida kirilmaganligi sababli ma'lumotlaringiz serverdan avtomatik o'chirildi. Iltimos, qaytadan ro'yxatdan o'ting."
+        });
+      }
+      if (!status.user) {
+        return sendJson(res, 404, { success: false, notFound: true, error: 'Akkaunt topilmadi' });
+      }
 
-      for (const file of files) {
-        try {
-          const raw = fs.readFileSync(path.join(USERS_DIR, file), 'utf8');
-          const u = JSON.parse(raw);
-          const uLogin = String(u.username || '').toLowerCase();
-          const uId = String(u.id || '').toLowerCase();
-          if (query === uLogin || query === uId || query === 'admin' || !query) {
-            targetUser = u;
-            targetFile = path.join(USERS_DIR, file);
-            break;
+      const updated = await storage.touchUserActivity(status.user);
+      return sendJson(res, 200, {
+        success: true,
+        user: storage.sanitizeUserForClient(updated),
+        state: updated.state || {},
+        lastActive: updated.lastActive,
+        expiresAt: updated.expiresAt
+      });
+    }
+
+    // 3. POST /api/auth/register
+    if (pathname === '/api/auth/register' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const rawName = String(body.name || body.username || '').trim();
+      const rawLogin = String(body.username || rawName || '').trim();
+      const pin = String(body.pin || '').trim();
+
+      if (!rawName) {
+        return sendJson(res, 400, { success: false, error: 'Iltimos, ism yoki login kiriting!' });
+      }
+      if (!pin || pin.length < 1) {
+        return sendJson(res, 400, { success: false, error: 'Iltimos, kamida 1 belgili PIN kod yoki parol yarating!' });
+      }
+
+      const normUsername = storage.normalizeUsername(rawLogin);
+      if (!normUsername) {
+        return sendJson(res, 400, { success: false, error: 'Login kamida 1 ta harf yoki raqamdan iborat bo\'lishi kerak!' });
+      }
+
+      const existing = await storage.findUserByUsernameOrId(normUsername);
+      if (existing.user) {
+        return sendJson(res, 409, {
+          success: false,
+          error: `"${normUsername}" logini allaqachon band! Boshqa login kiriting yoki tizimga kiring.`
+        });
+      }
+
+      const requestedId = storage.safeId(body.id);
+      if (requestedId === storage.MASTER_ADMIN_ID) {
+        return sendJson(res, 403, { success: false, error: 'Taqiqlangan ID' });
+      }
+      const userId = requestedId || `user_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const nowIso = new Date().toISOString();
+      const safeRole = 'user';
+      const avatar = String(body.avatar || '🦁').slice(0, 12);
+      const dailyGoal = Number(body.dailyGoal || 20) || 20;
+      const incomingState = (body.state && typeof body.state === 'object') ? { ...body.state } : {};
+
+      const cleanStateUser = {
+        ...(incomingState.user && typeof incomingState.user === 'object' ? incomingState.user : {}),
+        id: userId,
+        name: rawName.slice(0, 60),
+        username: normUsername,
+        avatar,
+        role: safeRole,
+        dailyGoal,
+        level: Number((incomingState.user && incomingState.user.level) || 1),
+        securityQuestion: String(body.securityQuestion || "Yoshingiz nechida? (Necha yoshsiz?)"),
+        securityAnswer: String(body.securityAnswer || '').trim(),
+        createdAt: nowIso
+      };
+      delete cleanStateUser.pin;
+
+      const userRecord = storage.normalizeUserRecord({
+        id: userId,
+        name: rawName,
+        username: normUsername,
+        avatar,
+        role: safeRole,
+        dailyGoal,
+        level: cleanStateUser.level,
+        pinHash: storage.hashPin(pin),
+        securityQuestion: cleanStateUser.securityQuestion,
+        securityAnswer: cleanStateUser.securityAnswer,
+        createdAt: nowIso,
+        lastActive: nowIso,
+        state: {
+          ...incomingState,
+          user: cleanStateUser,
+          lastActiveDate: nowIso.slice(0, 10)
+        }
+      });
+
+      await storage.saveUser(userRecord);
+      return sendJson(res, 201, {
+        success: true,
+        user: storage.sanitizeUserForClient(userRecord),
+        summary: storage.toPublicSummary(userRecord),
+        state: userRecord.state
+      });
+    }
+
+    // 4. POST /api/auth/login
+    if (pathname === '/api/auth/login' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const identifier = String(body.usernameOrName || body.username || body.id || '').trim();
+      const pin = String(body.pin || '');
+      if (!identifier) {
+        return sendJson(res, 400, { success: false, error: 'Login yoki ism kiriting!' });
+      }
+
+      const found = await storage.findUserByUsernameOrId(identifier);
+      if (found.expired) {
+        return sendJson(res, 410, {
+          success: false,
+          expired: true,
+          error: "Bu akkauntga 7 kun davomida kirilmaganligi sababli serverdan avtomatik o'chirilgan. Iltimos, qaytadan ro'yxatdan o'ting!"
+        });
+      }
+      if (!found.user) {
+        return sendJson(res, 401, {
+          success: false,
+          error: "Bunday akkaunt topilmadi! Ro'yxatdan o'tish bo'limidan yangi hisob oching."
+        });
+      }
+
+      if (!verifyPasswordCandidate(pin, found.user)) {
+        return sendJson(res, 401, { success: false, error: "Noto'g'ri parol / PIN kod!" });
+      }
+
+      const updated = await storage.touchUserActivity(found.user);
+      return sendJson(res, 200, {
+        success: true,
+        user: storage.sanitizeUserForClient(updated),
+        summary: storage.toPublicSummary(updated),
+        state: updated.state || {}
+      });
+    }
+
+    // 5. POST /api/account/save
+    if (pathname === '/api/account/save' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const userId = storage.safeId(body.id || (body.state && body.state.user && body.state.user.id));
+      if (!userId) {
+        return sendJson(res, 400, { success: false, error: 'Akkaunt ID ko\'rsatilmagan' });
+      }
+
+      const status = await storage.getUserStatus(userId);
+      if (status.expired) {
+        return sendJson(res, 410, {
+          success: false,
+          expired: true,
+          error: "Akkaunt 7 kun nofaol bo'lgani uchun o'chirilgan. Qaytadan ro'yxatdan o'ting."
+        });
+      }
+
+      const existing = status.user;
+      const nowIso = new Date().toISOString();
+      const incomingState = (body.state && typeof body.state === 'object')
+        ? { ...body.state }
+        : (existing && existing.state ? { ...existing.state } : {});
+
+      if (incomingState.user && typeof incomingState.user === 'object') {
+        incomingState.user = { ...incomingState.user };
+        if (incomingState.user.pin && !existing) {
+          // Hash incoming pin on user object and avoid persisting plain text
+        }
+        delete incomingState.user.pin;
+      }
+
+      // Prevent unauthorized privilege escalation via /api/account/save
+      const preservedRole = existing
+        ? existing.role
+        : (userId === storage.MASTER_ADMIN_ID ? 'admin' : 'user');
+
+      const merged = storage.normalizeUserRecord({
+        ...(existing || {}),
+        id: userId,
+        name: body.name || (incomingState.user && incomingState.user.name) || (existing && existing.name) || "O'quvchi",
+        username: body.username || (incomingState.user && incomingState.user.username) || (existing && existing.username) || userId,
+        avatar: body.avatar || (incomingState.user && incomingState.user.avatar) || (existing && existing.avatar) || '🦁',
+        role: preservedRole,
+        dailyGoal: Number(body.dailyGoal || (incomingState.user && incomingState.user.dailyGoal) || (existing && existing.dailyGoal) || 20),
+        level: Number(body.level || (incomingState.user && incomingState.user.level) || (existing && existing.level) || 1),
+        securityQuestion: body.securityQuestion || (existing && existing.securityQuestion) || "Yoshingiz nechida? (Necha yoshsiz?)",
+        securityAnswer: body.securityAnswer !== undefined ? String(body.securityAnswer) : ((existing && existing.securityAnswer) || ''),
+        ...(body.pin ? { pinHash: storage.hashPin(body.pin) } : {}),
+        createdAt: (existing && existing.createdAt) || body.createdAt || nowIso,
+        lastActive: nowIso,
+        state: incomingState
+      }, existing);
+
+      if (body.pin && merged.pin) {
+        delete merged.pin;
+      }
+
+      await storage.saveUser(merged);
+      return sendJson(res, 200, {
+        success: true,
+        id: merged.id,
+        lastActive: merged.lastActive,
+        expiresAt: merged.expiresAt,
+        summary: storage.toPublicSummary(merged)
+      });
+    }
+
+    // 6. POST /api/account/delete
+    if (pathname === '/api/account/delete' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const id = storage.safeId(body.id);
+      if (!id) return sendJson(res, 400, { success: false, error: 'Missing id' });
+      if (id === storage.MASTER_ADMIN_ID) {
+        return sendJson(res, 403, { success: false, error: 'Asosiy admin hisobini o\'chirib bo\'lmaydi!' });
+      }
+      await storage.deleteUser(id);
+      return sendJson(res, 200, { success: true });
+    }
+
+    // 7. GET /api/auth/security-question?user=...
+    if (pathname === '/api/auth/security-question' && req.method === 'GET') {
+      const identifier = parsedUrl.searchParams.get('user') || '';
+      const found = await storage.findUserByUsernameOrId(identifier);
+      if (found.expired) {
+        return sendJson(res, 410, {
+          success: false,
+          expired: true,
+          error: "Bu akkaunt 7 kun nofaol bo'lgani uchun o'chirilgan."
+        });
+      }
+      return sendJson(res, 200, {
+        success: Boolean(found.user),
+        securityQuestion: (found.user && found.user.securityQuestion) || "Yoshingiz nechida? (Necha yoshsiz?)"
+      });
+    }
+
+    // 8. POST /api/auth/reset-pin
+    if (pathname === '/api/auth/reset-pin' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const identifier = String(body.usernameOrName || body.username || '').trim();
+      const recoveryKey = String(body.recoveryKey || '').trim().toLowerCase();
+      const newPin = String(body.newPin || '').trim();
+      if (!newPin) return sendJson(res, 400, { success: false, error: 'Yangi PIN kod kiriting!' });
+
+      const found = await storage.findUserByUsernameOrId(identifier || storage.MASTER_ADMIN_ID);
+      if (found.expired) {
+        return sendJson(res, 410, { success: false, expired: true, error: "Akkaunt 7 kun kirmagani uchun o'chirilgan." });
+      }
+      if (!found.user) {
+        return sendJson(res, 404, { success: false, error: 'Foydalanuvchi topilmadi!' });
+      }
+
+      const storedAns = String(found.user.securityAnswer || (found.user.state && found.user.state.user && found.user.state.user.securityAnswer) || '').trim().toLowerCase();
+      const isMasterFallback = found.user.id === storage.MASTER_ADMIN_ID && (recoveryKey === '2011' || (storedAns && recoveryKey === storedAns));
+      const ansMatches = isMasterFallback || (storedAns && recoveryKey === storedAns);
+
+      if (!ansMatches) {
+        return sendJson(res, 403, { success: false, error: "Xavfsizlik savolining javobi noto'g'ri!" });
+      }
+
+      const updated = await storage.touchUserActivity({
+        ...found.user,
+        pinHash: storage.hashPin(newPin),
+        pin: undefined
+      });
+      delete updated.pin;
+      await storage.saveUser(updated);
+
+      return sendJson(res, 200, {
+        success: true,
+        userId: updated.id,
+        user: storage.sanitizeUserForClient(updated)
+      });
+    }
+
+    // 9. POST /api/admin/verify
+    if (pathname === '/api/admin/verify' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const adminStatus = await storage.getUserStatus(storage.MASTER_ADMIN_ID);
+      const ok = adminStatus.user && verifyPasswordCandidate(body.pin, adminStatus.user);
+      if (!ok) return sendJson(res, 401, { success: false, error: "Admin PIN noto'g'ri" });
+      return sendJson(res, 200, { success: true });
+    }
+
+    // 10. POST /api/account/update-role
+    if (pathname === '/api/account/update-role' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const id = storage.safeId(body.id);
+      const newRole = body.role === 'admin' ? 'admin' : 'user';
+      if (!id) return sendJson(res, 400, { success: false, error: 'Missing id' });
+      if (id === storage.MASTER_ADMIN_ID && newRole !== 'admin') {
+        return sendJson(res, 403, { success: false, error: 'Asosiy admin rolini tushirib bo\'lmaydi!' });
+      }
+
+      const status = await storage.getUserStatus(id);
+      if (!status.user) return sendJson(res, 404, { success: false, error: 'Foydalanuvchi topilmadi' });
+
+      const updated = storage.normalizeUserRecord({
+        ...status.user,
+        role: newRole,
+        state: {
+          ...(status.user.state || {}),
+          user: {
+            ...((status.user.state && status.user.state.user) || {}),
+            role: newRole
           }
-        } catch (e) {}
-      }
-
-      if (!targetUser) {
-        targetUser = {
-          id: 'user_1794837994948',
-          name: 'Jaxongir Sanginov',
-          username: 'jaxongirsanginov',
-          role: 'admin',
-          pin: '2011',
-          securityAnswer: '18'
-        };
-        targetFile = path.join(USERS_DIR, 'user_1794837994948.json');
-      }
-
-      const savedAnswer = String(targetUser.securityAnswer || (targetUser.state && targetUser.state.user && targetUser.state.user.securityAnswer) || '').trim().toLowerCase();
-
-      const validSecretKeys = [
-        'jaxongir-2011',
-        'jaxongir',
-        'jaxongir sanginov',
-        '2011',
-        'admin',
-        String(targetUser.pin || '').trim().toLowerCase(),
-        String(targetUser.secretRecoveryKey || '').trim().toLowerCase(),
-        savedAnswer
-      ].filter(Boolean);
-
-      const hasConfiguredAnswer = Boolean(savedAnswer);
-
-      if (!recoveryKey) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: "Xavfsizlik savolining javobini kiriting!" }));
-        return;
-      }
-
-      if (hasConfiguredAnswer && !validSecretKeys.includes(recoveryKey) && !validSecretKeys.some(k => recoveryKey.includes(k))) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ 
-          error: "Xavfsizlik savolining javobi noto'g'ri! Iltimos, o'zingiz o'rnatgan to'g'ri maxfiy javobni yoki '2011' kodini kiriting." 
-        }));
-        return;
-      }
-
-      if (!hasConfiguredAnswer) {
-        targetUser.securityAnswer = recoveryKey;
-        targetUser.securityQuestion = "Yoshingiz nechida? (Necha yoshsiz?)";
-        if (targetUser.state && targetUser.state.user) {
-          targetUser.state.user.securityAnswer = recoveryKey;
-          targetUser.state.user.securityQuestion = "Yoshingiz nechida? (Necha yoshsiz?)";
         }
-      }
-
-      if (!newPin || newPin.length < 1) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: "Yangi PIN kodni kiriting!" }));
-        return;
-      }
-
-      targetUser.pin = newPin;
-      targetUser.hasPin = true;
-      if (targetUser.state && targetUser.state.user) {
-        targetUser.state.user.pin = newPin;
-      }
-      targetUser.lastActive = new Date().toISOString();
-      try {
-        fs.writeFileSync(targetFile, JSON.stringify(targetUser, null, 2), 'utf8');
-      } catch (e) {}
-
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ 
-        success: true, 
-        message: "Administrator PIN kodingiz muvaffaqiyatli yangilandi!",
-        userId: targetUser.id,
-        newPin: newPin,
-        user: {
-          id: targetUser.id,
-          name: targetUser.name,
-          username: targetUser.username,
-          role: 'admin',
-          isAdmin: true,
-          avatar: targetUser.avatar || '👑'
-        }
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
+      }, status.user);
+      await storage.saveUser(updated);
+      return sendJson(res, 200, { success: true, user: storage.toPublicSummary(updated) });
     }
-    return;
-  }
 
-  // 8. /api/server/status (GET)
-  if (isRoute('/api/server/status') && req.method === 'GET') {
-    try {
-      const files = fs.existsSync(USERS_DIR) ? fs.readdirSync(USERS_DIR).filter(f => f.endsWith('.json')) : [];
-      res.writeHead(200, { 'Content-Type': 'application/json' });
+    // 11. POST /api/account/reset-pin (Admin reset for another user)
+    if (pathname === '/api/account/reset-pin' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const id = storage.safeId(body.id);
+      const newPin = String(body.newPin || '').trim();
+      if (!id || !newPin) return sendJson(res, 400, { success: false, error: 'Missing id or newPin' });
+
+      const status = await storage.getUserStatus(id);
+      if (!status.user) return sendJson(res, 404, { success: false, error: 'Foydalanuvchi topilmadi' });
+
+      const updated = storage.normalizeUserRecord({
+        ...status.user,
+        pinHash: storage.hashPin(newPin),
+        pin: undefined
+      }, status.user);
+      delete updated.pin;
+      await storage.saveUser(updated);
+      return sendJson(res, 200, { success: true });
+    }
+
+    // 12. GET /api/backup/export
+    if (pathname === '/api/backup/export' && req.method === 'GET') {
+      const users = await storage.listUsers(true);
+      setCorsHeaders(res);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Disposition': `attachment; filename="essential-vocab-backup-${new Date().toISOString().slice(0, 10)}.json"`
+      });
       res.end(JSON.stringify({
-        status: 'online',
-        server: 'Vercel Serverless Production Cloud',
-        activeAccounts: files.length,
-        timestamp: new Date().toISOString()
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
+        exportedAt: new Date().toISOString(),
+        inactivityDays: storage.INACTIVITY_DAYS,
+        accounts: users
+      }, null, 2));
+      return true;
     }
-    return;
-  }
 
-  // Fallback for any other API route
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ status: 'ok', service: 'Essential English Vocab API' }));
+    // 13. POST /api/backup/import
+    if (pathname === '/api/backup/import' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const items = Array.isArray(body) ? body : (Array.isArray(body.accounts) ? body.accounts : []);
+      if (items.length === 0) {
+        return sendJson(res, 400, { success: false, error: 'Zaxira faylida akkauntlar topilmadi' });
+      }
+      let imported = 0;
+      for (const item of items) {
+        if (!item || !item.id) continue;
+        const normalized = storage.normalizeUserRecord(item);
+        if (!storage.isExpiredUser(normalized)) {
+          await storage.saveUser(normalized);
+          imported++;
+        }
+      }
+      return sendJson(res, 200, { success: true, imported });
+    }
+
+    // 14. GET /api/server/status
+    if (pathname === '/api/server/status' && req.method === 'GET') {
+      const users = await storage.listUsers(true);
+      const port = process.env.PORT || 3000;
+      const netIp = getNetworkAddress();
+      const protoUrl = req.headers['x-forwarded-host']
+        ? `${proto}://${req.headers['x-forwarded-host']}`
+        : `http://localhost:${port}`;
+      let cachedAudioFiles = 0;
+      try {
+        const audioDir = path.join(process.cwd(), 'data', 'audio_cache');
+        if (fs.existsSync(audioDir)) {
+          cachedAudioFiles = fs.readdirSync(audioDir).length;
+        }
+      } catch (_) {}
+
+      return sendJson(res, 200, {
+        ok: true,
+        status: 'online',
+        nodeVersion: process.version,
+        uptimeSeconds: Math.floor(process.uptime()),
+        totalAccounts: users.length,
+        cachedAudioFiles,
+        inactivityDays: storage.INACTIVITY_DAYS,
+        storage: storage.getStorageModeInfo(),
+        serverLocalUrl: protoUrl,
+        serverNetworkUrl: `http://${netIp}:${port}`
+      });
+    }
+
+    return false;
+  } catch (err) {
+    console.error('[API Error]', pathname, err);
+    return sendJson(res, 500, { success: false, error: err.message || 'Server xatoligi' });
+  }
+}
+
+module.exports = async (req, res) => {
+  const handled = await handleApiRequest(req, res);
+  if (!handled && !res.headersSent) {
+    sendJson(res, 404, { success: false, error: 'API endpoint topilmadi' });
+  }
 };
+module.exports.handleApiRequest = handleApiRequest;

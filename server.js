@@ -223,6 +223,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname.startsWith('/api/') && pathname !== '/api/tts') {
+    const apiRouter = require('./api/index');
+    const handled = await apiRouter.handleApiRequest(req, res);
+    if (handled !== false) return;
+  }
+
   // API: Get all user accounts summary
   if (pathname === '/api/accounts' && req.method === 'GET') {
     try {
@@ -855,6 +861,13 @@ module.exports = (req, res) => {
 };
 
 if (!process.env.VERCEL) {
+  const storage = require('./api/_storage');
+  storage.purgeInactiveAccounts(true).catch(() => {});
+  const cleanupTimer = setInterval(() => {
+    storage.purgeInactiveAccounts(true).catch(() => {});
+  }, 60 * 60 * 1000);
+  if (cleanupTimer.unref) cleanupTimer.unref();
+
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`Essential English Vocab Mastery server running on port ${PORT}`);
   });
