@@ -48,15 +48,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.0.13
-          name: "Essential English Vocab Pro v1.0.13 (Sidebar Rasm Skaner Ixchamlashtirildi)"
+          tag_name: v1.0.14
+          name: "Essential English Vocab Pro v1.0.14 (Rasm Skaner Modali Tuzatildi)"
           body: |
-            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.12)
+            ## 📱 Essential English Vocab Mastery — Android APK (v1.0.14)
 
-            - 📱 **Mobil Ro'yxatdan O'tish & PIN Tiklash Modali:** Yuqori chetdan qirqilish, 2 ustunli qisilgan inputlar va `×` tugmasi ustiga chiqib qoladigan xatolik matni tuzatildi.
-            - 🔒 **PIN Tiklash Himoyasi & Offline Qo'llab-Quvvatlash:** Maxfiy admin ma'lumoti yashirildi va serverga ulanib bo'lmaganda xavfsiz mahalliy xabar/tiklash qo'shildi.
+            - 🔧 **Rasm Skaner So'zlar Ro'yxati Tuzatildi (`escapeHtml`):** Aniqlangan so'zlar endi ro'yxatda to'liq chiqadi va tahrirlanadi.
+            - 📱 **Mobil OCR Modali Moslashuvi:** Pastki "Saqlash" va "Saqlash va Yodlash" tugmalari kesilib qolishi, til tanlash matni qirqilishi va takroriy badge tuzatildi.
 
-            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.13/EssentialEnglishVocab.apk)
+            Yuklab olish: [EssentialEnglishVocab.apk](https://github.com/jaxongir11-IT/essential-english-vocab/releases/download/v1.0.14/EssentialEnglishVocab.apk)
           draft: false
           prerelease: false
           files: dist-apk/EssentialEnglishVocab.apk

@@ -5247,7 +5247,7 @@
     }
     .ocr-lang-bar {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       gap: 8px;
       align-items: center;
       background: var(--bg-elevated);
@@ -5267,6 +5267,9 @@
       font-weight: 800;
       color: var(--text-main);
       cursor: pointer;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
     .ocr-inline-add-bar {
       display: flex;
@@ -5279,6 +5282,24 @@
       border-radius: var(--radius-md);
       max-width: 100%;
       box-sizing: border-box;
+    }
+    @media (max-width: 640px) {
+      #photoOcrModal .modal-box {
+        padding: 18px 14px 20px !important;
+        max-height: 92vh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+      }
+      #ocrStepReview {
+        flex: none !important;
+        overflow: visible !important;
+      }
+      #ocrWordsContainer {
+        flex: none !important;
+        min-height: 90px !important;
+        max-height: 230px !important;
+        overflow-y: auto !important;
+      }
     }
     @media (max-width: 520px) {
       .ocr-row-inputs {
@@ -5293,22 +5314,43 @@
       .ocr-word-term-input,
       .ocr-word-uz-input,
       .ocr-cell-input {
-        padding: 6px 7px;
+        padding: 6px 8px;
         font-size: 12.5px;
       }
+      .ocr-row-actions {
+        gap: 3px;
+      }
       .ocr-mini-icon-btn {
-        width: 26px;
-        height: 26px;
-        min-width: 26px;
+        width: 25px;
+        height: 25px;
+        min-width: 25px;
       }
       .ocr-inline-add-bar {
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 6px;
+        padding: 8px;
+      }
+      .ocr-inline-add-bar .ocr-cell-input {
+        min-width: 0 !important;
+        width: 100%;
+      }
+      .ocr-inline-add-bar .btn-action-sm {
+        grid-column: 1 / -1;
+        width: 100%;
+        justify-content: center;
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px !important;
       }
       .ocr-lang-bar {
-        grid-template-columns: 1fr auto 1fr;
-        gap: 6px;
-        padding: 8px 10px;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 5px;
+        padding: 8px 9px;
+      }
+      .ocr-lang-select {
+        font-size: 12px;
+        padding: 7px 6px 7px 8px;
       }
     }
 
@@ -8132,18 +8174,18 @@
 
   <!-- AI Photo & Notebook Vocabulary Scanner & Topic Editor Modal -->
   <div class="modal-overlay" id="photoOcrModal" onclick="closePhotoOcrModal(event)">
-    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:740px;width:95%;max-height:92vh;display:flex;flex-direction:column;position:relative;overflow:hidden">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width:740px;width:95%;max-height:92vh;display:flex;flex-direction:column;position:relative;overflow-y:auto;overflow-x:hidden">
       <button class="modal-close-x" onclick="closePhotoOcrModal()" title="Yopish (Esc)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
 
       <!-- Modal Header -->
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;padding-right:42px;border-bottom:1px solid var(--border-subtle);flex-shrink:0">
-        <div style="width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#6366F1,#EC4899);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 20px rgba(99,102,241,0.35);flex-shrink:0">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;padding-right:54px;border-bottom:1px solid var(--border-subtle);flex-shrink:0">
+        <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6366F1,#EC4899);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 20px rgba(99,102,241,0.35);flex-shrink:0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
         </div>
         <div style="min-width:0;flex:1">
-          <h2 id="ocrModalTitle" style="font-size:18px;font-weight:900;margin:0 0 2px;color:var(--text-main);line-height:1.25">Rasmdan So'zlar Olish</h2>
+          <h2 id="ocrModalTitle" style="font-size:clamp(15.5px, 4.2vw, 18px);font-weight:900;margin:0 0 2px;color:var(--text-main);line-height:1.25">Rasmdan So'zlar Olish</h2>
           <p id="ocrModalSubtitle" style="font-size:11.5px;color:var(--text-muted);margin:0;line-height:1.35">Kitob yoki daftarni rasmga oling — so'zlar o'qilib, avtomatik tarjima qilinadi!</p>
         </div>
       </div>
@@ -8159,16 +8201,16 @@
           <div style="min-width:0">
             <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:3px">Rasmdagi til</div>
             <select id="ocrSourceLang" class="ocr-lang-select" onchange="onOcrLangChanged()">
-              <option value="en" selected>Inglizcha (English)</option>
-              <option value="de">Nemischa (Deutsch)</option>
-              <option value="ru">Ruscha (Русский)</option>
-              <option value="tr">Turkcha (Türkçe)</option>
-              <option value="fr">Fransuzcha (Français)</option>
-              <option value="es">Ispancha (Español)</option>
-              <option value="it">Italiyancha (Italiano)</option>
-              <option value="ko">Koreyscha (한국어)</option>
-              <option value="ar">Arabcha (العربية)</option>
-              <option value="auto">Avto aniqlash (Auto)</option>
+              <option value="en" selected>Inglizcha (EN)</option>
+              <option value="de">Nemischa (DE)</option>
+              <option value="ru">Ruscha (RU)</option>
+              <option value="tr">Turkcha (TR)</option>
+              <option value="fr">Fransuzcha (FR)</option>
+              <option value="es">Ispancha (ES)</option>
+              <option value="it">Italiyancha (IT)</option>
+              <option value="ko">Koreyscha (KO)</option>
+              <option value="ar">Arabcha (AR)</option>
+              <option value="auto">Avto (Auto)</option>
             </select>
           </div>
           <div class="ocr-lang-arrow" style="color:var(--primary);font-weight:900;font-size:16px;padding-top:14px">→</div>
@@ -8262,14 +8304,14 @@
       </div>
 
       <!-- STEP 3: REVIEW & EDIT EXTRACTED WORDS (FINLING-STYLE INLINE EDITOR) -->
-      <div id="ocrStepReview" style="display:none;flex-direction:column;flex:1;overflow:hidden;min-height:0">
+      <div id="ocrStepReview" style="display:none;flex-direction:column;flex:1;overflow:visible;min-height:0">
         <!-- Captured Photo Thumbnail Banner + Append Photo -->
         <div style="display:flex;align-items:center;gap:10px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:8px 10px;margin-bottom:10px;flex-shrink:0;flex-wrap:wrap">
           <img id="ocrReviewThumb" src="" alt="Rasm" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1.5px solid var(--primary);flex-shrink:0;background:#000;display:none">
           <div style="flex:1;min-width:130px">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <span style="font-size:13px;font-weight:900;color:var(--text-main)" id="ocrDetectedCountBadge">0 ta so'z</span>
-              <span id="ocrStatusMiniBadge" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:var(--radius-full);background:rgba(16,185,129,0.18);color:#10B981">Tayyor</span>
+              <span id="ocrStatusMiniBadge" style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:var(--radius-full);background:rgba(16,185,129,0.18);color:#10B981">✅ Tayyor</span>
             </div>
             <div style="font-size:11px;color:var(--text-muted);line-height:1.3;margin-top:2px" id="ocrScanSubtext">Har bir so'z va tarjimani tekshirib tahrirlashingiz mumkin</div>
           </div>
@@ -8283,21 +8325,21 @@
         </div>
 
         <!-- Column Headings -->
-        <div style="display:grid;grid-template-columns:1fr 1.15fr 66px;gap:6px;padding:0 8px 4px;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--text-muted);flex-shrink:0">
+        <div style="display:grid;grid-template-columns:1fr 1.15fr 84px;gap:6px;padding:0 8px 4px 26px;font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--text-muted);flex-shrink:0">
           <span id="ocrColTermLabel">So'z</span>
           <span id="ocrColUzLabel">Tarjimasi</span>
           <span style="text-align:right">Amal</span>
         </div>
 
         <!-- Words List (Scrollable) -->
-        <div id="ocrWordsContainer" style="flex:1;min-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px">
+        <div id="ocrWordsContainer" style="flex:1;min-height:110px;max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px">
           <!-- Dynamically populated by renderOcrReviewList() -->
         </div>
 
         <!-- Always-Ready Inline Bottom Quick-Add Row (like Finling bottom input bar) -->
         <div class="ocr-inline-add-bar" style="flex-shrink:0">
-          <input type="text" id="ocrNewTermInput" class="ocr-cell-input" style="flex:1;min-width:105px" placeholder="Yangi so'z..." onkeydown="handleOcrInlineTermKey(event)">
-          <input type="text" id="ocrNewUzInput" class="ocr-cell-input" style="flex:1.15;min-width:110px" placeholder="Tarjimasi (avto)" onkeydown="handleOcrInlineUzKey(event)">
+          <input type="text" id="ocrNewTermInput" class="ocr-cell-input" style="flex:1;min-width:95px" placeholder="Yangi so'z..." onkeydown="handleOcrInlineTermKey(event)">
+          <input type="text" id="ocrNewUzInput" class="ocr-cell-input" style="flex:1.15;min-width:95px" placeholder="Tarjimasi (avto)" onkeydown="handleOcrInlineUzKey(event)">
           <button type="button" class="btn-action-sm" onclick="addInlineOcrWord()" style="padding:7px 12px;font-size:12px;font-weight:800;white-space:nowrap;background:var(--primary);color:#fff;border:none">+ Qo'shish</button>
         </div>
 
@@ -8310,7 +8352,7 @@
             <button type="button" class="btn-action-sm" onclick="confirmOcrAndGenerateFlashcards(false)" style="font-size:12.5px;font-weight:800;padding:10px 14px">
               💾 Saqlash
             </button>
-            <button type="button" class="btn-primary" onclick="confirmOcrAndGenerateFlashcards(true)" id="ocrConfirmBtn" style="font-weight:900;font-size:13px;padding:10px 18px;background:linear-gradient(135deg,#6366F1,#EC4899);border:none;box-shadow:0 6px 20px rgba(236,72,153,0.35);display:inline-flex;align-items:center;gap:6px">
+            <button type="button" class="btn-primary" onclick="confirmOcrAndGenerateFlashcards(true)" id="ocrConfirmBtn" style="font-weight:900;font-size:13px;padding:10px 16px;background:linear-gradient(135deg,#6366F1,#EC4899);border:none;box-shadow:0 6px 20px rgba(236,72,153,0.35);display:inline-flex;align-items:center;gap:6px">
               <span>🚀 Saqlash va Yodlash</span>
               <span id="ocrConfirmCountBadge">(0)</span>
             </button>
@@ -8366,11 +8408,11 @@
           </p>
           <a href="https://github.com/jaxongir11-IT/essential-english-vocab/releases/latest/download/EssentialEnglishVocab.apk" target="_blank" class="btn-hero-ghost" style="width:100%;text-align:center;padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#4F46E5,#7C3AED);text-decoration:none;border-radius:var(--radius-md);box-shadow:0 6px 20px rgba(79,70,229,0.3)">
             <span>📦</span>
-            <span>EssentialEnglishVocab.apk Yuklab Olish (Eng yangi versiya v1.0.13)</span>
+            <span>EssentialEnglishVocab.apk Yuklab Olish (Eng yangi versiya v1.0.14)</span>
           </a>
           <button type="button" onclick="checkForAppUpdates(true)" style="width:100%;margin-top:10px;padding:10px 14px;border-radius:var(--radius-md);border:1.5px solid rgba(56,189,248,0.4);background:rgba(56,189,248,0.1);color:#38BDF8;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
             <span>🔄</span>
-            <span>Avtomatik Yangilanishni Tekshirish (<span id="appVersionBadgeLabel">v1.0.13</span>)</span>
+            <span>Avtomatik Yangilanishni Tekshirish (<span id="appVersionBadgeLabel">v1.0.14</span>)</span>
           </button>
           <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.4">
             <em>Eslatma: Ilova yangilanganda akkauntingiz va barcha saqlangan so'zlaringiz saqlanib qoladi.</em>
@@ -8392,6 +8434,15 @@
     }
 
     const STORAGE_KEY = "essential_vocab_pro_v3";
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     const BOOKS_CATALOG = [
       { id: 1, title: "Book 1: Starter", level: "CEFR A1–A2", gradClass: "b1-grad", desc: "Kundalik hayot, oddiy harakatlar va afsonaviy ertaklar (600 ta so'z).", coverUrl: "./book_covers/book1.jpg", fallbackUrl: "https://covers.openlibrary.org/b/id/11153228-L.jpg" },
@@ -18372,8 +18423,8 @@ async function submitModernRegister() {
       const tgtLabel = OCR_LANG_LABELS[targetLang] || 'Tarjimasi';
       if (colTerm) colTerm.textContent = `So'z (${srcLabel})`;
       if (colUz) colUz.textContent = `Tarjimasi (${tgtLabel})`;
-      if (newTermInp) newTermInp.placeholder = `Yangi so'z (${srcLabel})...`;
-      if (newUzInp) newUzInp.placeholder = `${tgtLabel} tarjimasi (bo'sh qolsa avto)`;
+      if (newTermInp) newTermInp.placeholder = `Yangi so'z...`;
+      if (newUzInp) newUzInp.placeholder = `Tarjimasi (avto)`;
     }
 
     function onOcrLangChanged() {
@@ -18908,7 +18959,7 @@ Skip page numbers, dates, and chapter headers.`;
         }
         ocrAppendMode = false;
         if (miniBadge) {
-          miniBadge.textContent = `✅ ${ocrDetectedWords.length} ta so'z`;
+          miniBadge.textContent = "✅ Tayyor";
           miniBadge.style.background = 'rgba(16,185,129,0.2)';
           miniBadge.style.color = '#10B981';
         }
@@ -19107,7 +19158,7 @@ Skip page numbers, dates, and chapter headers.`;
       showOcrStep('review');
       const miniBadge = document.getElementById('ocrStatusMiniBadge');
       if (miniBadge) {
-        miniBadge.textContent = `✅ ${ocrDetectedWords.length} ta so'z`;
+        miniBadge.textContent = "✅ Tayyor";
         miniBadge.style.background = 'rgba(16,185,129,0.2)';
         miniBadge.style.color = '#10B981';
       }
@@ -19677,8 +19728,8 @@ Skip page numbers, dates, and chapter headers.`;
       }
     }
 
-    const APP_VERSION = '1.0.13';
-    const APP_VERSION_CODE = 14;
+    const APP_VERSION = '1.0.14';
+    const APP_VERSION_CODE = 15;
     const APP_LAST_VERSION_KEY = 'essential_vocab_installed_version_v1';
     let pendingAppUpdateInfo = null;
     let pwaSwRegistration = null;
